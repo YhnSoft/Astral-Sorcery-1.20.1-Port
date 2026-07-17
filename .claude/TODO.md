@@ -12,8 +12,12 @@
 - `checkstyleMain` — SUCCESS
 - `spotbugsMain` — SUCCESS
 - `runGameTestServer` — **All 27 required tests passed** (batch `defaultBatch:1`)
-Heavy gates not run this session (need a display/human): `runClient` (client_boot),
-`runData` (datagen). Spike note: the June-2 collector-crystal BER crash
+- `runClient` (client_boot) — **PASS**: booted through mod load → LWJGL/OpenAL/sound
+  → resource reload → loaded into a world (`Handshake complete!`, `ID Map collection
+  complete`), survived the 180s smoke window. 0 ERROR lines; 0 AS-specific missing
+  models/textures/registry warnings; all 84 WARNs are benign vanilla/dev noise.
+Heavy gate still not run (deferred by design, TODO §5): `runData` (datagen).
+Spike note: the June-2 collector-crystal BER crash
 ("Not filled all elements of the vertex") is confirmed fixed by commit `0601ce6`
 and present in HEAD — not an open issue.
 
