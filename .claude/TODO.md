@@ -1,5 +1,21 @@
 # Astral Sorcery Port — Master TODO
-*Last updated: 2026-06-08*
+*Last updated: 2026-07-17*
+
+---
+
+## Verification Log
+
+**2026-07-17** — Full autonomous gate ladder re-run green on the current working tree
+(which carries the uncommitted `LinkHandler` link-diagnostic log + the expanded
+`AstralGameTests` suite). Toolchain: Gradle 8.8, Adoptium JDK 17.0.19.
+- `compileJava` — SUCCESS (920 source files; deprecation notes only, no errors)
+- `checkstyleMain` — SUCCESS
+- `spotbugsMain` — SUCCESS
+- `runGameTestServer` — **All 27 required tests passed** (batch `defaultBatch:1`)
+Heavy gates not run this session (need a display/human): `runClient` (client_boot),
+`runData` (datagen). Spike note: the June-2 collector-crystal BER crash
+("Not filled all elements of the vertex") is confirmed fixed by commit `0601ce6`
+and present in HEAD — not an open issue.
 
 ---
 

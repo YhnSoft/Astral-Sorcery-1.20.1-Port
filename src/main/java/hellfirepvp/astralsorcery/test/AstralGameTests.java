@@ -9,6 +9,7 @@ import hellfirepvp.astralsorcery.common.item.block.ItemBlockCollectorCrystal;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.starlight.StarlightDistributor;
 import hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityCollectorCrystal;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityGateway;
@@ -28,7 +29,10 @@ import net.minecraftforge.gametest.GameTestHolder;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Comprehensive Forge GameTest suite for Astral Sorcery 1.20.1.
@@ -866,6 +870,156 @@ public class AstralGameTests {
         helper.assertTrue(item.getAttunedConstellation(stack) == null,
                 "getAttunedConstellation must return null after clearing");
 
+        helper.succeed();
+    }
+
+    // ========================================================================
+    // System 1: Starlight transmission — REAL distribution engine behaviour
+    //
+    // These drive the actual StarlightDistributor.distribute() shipped in the mod
+    // (the exact call WorldNetworkHandler.tick() makes), not a re-implemented
+    // simulator or a re-derived formula. They prove the runtime distribution
+    // physics — even fan-out split, per-block (1-loss)^distance attenuation,
+    // transmission-node efficiency, the two combined, and the BFS depth ceiling —
+    // produce the correct delivered amounts. This closes the gap left by the
+    // formula-only and simulator-based tests, which never execute shipped code.
+    // ========================================================================
+
+    /** Network origin for the distributor behaviour tests (abstract coords; no world needed). */
+    private static final BlockPos SOURCE = new BlockPos(0, 64, 0);
+
+    /**
+     * A direct source→receiver link with zero loss must deliver the full production.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorDirectDeliveryLossless(GameTestHelper helper) {
+        BlockPos r = new BlockPos(10, 64, 0);
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(r)),   // adjacency
+                Map.of(),                      // transmission efficiencies
+                Set.of(r),                     // receivers
+                Map.of(SOURCE, 1000.0),        // source productions
+                Map.of(),                      // source constellations
+                0.0);                          // lossless
+        assertNear(helper, "direct lossless delivery",
+                result.receiverAccumulation().getOrDefault(r, 0.0), 1000.0);
+        helper.succeed();
+    }
+
+    /**
+     * Per-block distance attenuation: a receiver 10 blocks away with loss=0.01 must
+     * receive exactly {@code production * (1-loss)^10}. This exercises the real
+     * {@code (1-loss)^distance} term — the one no simulator-based test executes.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorDistanceAttenuation(GameTestHelper helper) {
+        BlockPos r = new BlockPos(10, 64, 0); // distance 10 from SOURCE
+        double loss = 0.01;
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(r)), Map.of(), Set.of(r),
+                Map.of(SOURCE, 1000.0), Map.of(), loss);
+        double expected = 1000.0 * Math.pow(1.0 - loss, 10.0);
+        assertNear(helper, "distance attenuation (1-loss)^10",
+                result.receiverAccumulation().getOrDefault(r, 0.0), expected);
+        helper.succeed();
+    }
+
+    /**
+     * A single transmission relay at 0.9 efficiency (zero loss) must deliver
+     * {@code production * 0.9} to the receiver beyond it.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorTransmissionEfficiency(GameTestHelper helper) {
+        BlockPos t = new BlockPos(10, 64, 0);
+        BlockPos r = new BlockPos(20, 64, 0);
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(t), t, List.of(r)),
+                Map.of(t, 0.9), Set.of(r),
+                Map.of(SOURCE, 1000.0), Map.of(), 0.0);
+        assertNear(helper, "single 0.9-efficiency relay",
+                result.receiverAccumulation().getOrDefault(r, 0.0), 900.0);
+        helper.succeed();
+    }
+
+    /**
+     * Combined behaviour: per-block loss is applied over each link AND the relay's
+     * efficiency multiplier. With the configured {@code transmissionLossPerBlock}
+     * and two 10-block hops through a 0.9 relay, the receiver must get
+     * {@code 1000 * (1-loss)^10 * 0.9 * (1-loss)^10}.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorCombinedLossAndEfficiency(GameTestHelper helper) {
+        BlockPos t = new BlockPos(10, 64, 0);
+        BlockPos r = new BlockPos(20, 64, 0);
+        double loss = CommonConfig.CONFIG.transmissionLossPerBlock.get();
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(t), t, List.of(r)),
+                Map.of(t, 0.9), Set.of(r),
+                Map.of(SOURCE, 1000.0), Map.of(), loss);
+        double atten = Math.pow(1.0 - loss, 10.0);
+        double expected = 1000.0 * atten * 0.9 * atten;
+        assertNear(helper, "combined per-block loss + relay efficiency",
+                result.receiverAccumulation().getOrDefault(r, 0.0), expected);
+        helper.succeed();
+    }
+
+    /**
+     * Fan-out: a source feeding two receivers (zero loss) splits production evenly,
+     * delivering {@code production / 2} to each.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorFanOutEvenSplit(GameTestHelper helper) {
+        BlockPos r1 = new BlockPos(10, 64, 0);
+        BlockPos r2 = new BlockPos(0, 64, 10);
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(r1, r2)), Map.of(), Set.of(r1, r2),
+                Map.of(SOURCE, 1000.0), Map.of(), 0.0);
+        assertNear(helper, "fan-out split to r1",
+                result.receiverAccumulation().getOrDefault(r1, 0.0), 500.0);
+        assertNear(helper, "fan-out split to r2",
+                result.receiverAccumulation().getOrDefault(r2, 0.0), 500.0);
+        helper.succeed();
+    }
+
+    /**
+     * BFS depth ceiling: a receiver beyond {@code MAX_TRAVERSAL_DEPTH} (32) hops of
+     * perfect relays must receive nothing — the traversal stops before reaching it.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorDepthCeilingBlocksFarReceiver(GameTestHelper helper) {
+        int hops = 35; // exceeds MAX_TRAVERSAL_DEPTH (32)
+        Map<BlockPos, List<BlockPos>> adjacency = new HashMap<>();
+        Map<BlockPos, Double> efficiencies = new HashMap<>();
+        BlockPos prev = SOURCE;
+        for (int i = 1; i <= hops; i++) {
+            BlockPos node = new BlockPos(i, 64, 0);
+            adjacency.put(prev, List.of(node));
+            efficiencies.put(node, 1.0); // perfect relays isolate the depth effect
+            prev = node;
+        }
+        BlockPos r = new BlockPos(hops + 1, 64, 0);
+        adjacency.put(prev, List.of(r));
+
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                adjacency, efficiencies, Set.of(r),
+                Map.of(SOURCE, 1000.0), Map.of(), 0.0);
+        assertNear(helper, "receiver beyond depth ceiling gets nothing",
+                result.receiverAccumulation().getOrDefault(r, 0.0), 0.0);
+        helper.succeed();
+    }
+
+    /**
+     * With no producing sources the distributor must return an empty result
+     * (the {@code DistributionResult.EMPTY} fast-path), delivering to no receiver.
+     */
+    @GameTest(template = PLATFORM)
+    public void testDistributorNoSourcesYieldsEmpty(GameTestHelper helper) {
+        BlockPos r = new BlockPos(10, 64, 0);
+        StarlightDistributor.DistributionResult result = StarlightDistributor.distribute(
+                Map.of(SOURCE, List.of(r)), Map.of(), Set.of(r),
+                Map.of(), Map.of(), 0.0);
+        helper.assertTrue(result.receiverAccumulation().isEmpty(),
+                "No producing sources must yield an empty distribution");
         helper.succeed();
     }
 

@@ -1,5 +1,6 @@
 package hellfirepvp.astralsorcery.common.auxiliary.link;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -102,6 +103,10 @@ public class LinkHandler {
         // Attempt bidirectional link
         boolean sourceLinked = sourceLinkable.tryLinkBlock(player, pos);
         boolean targetLinked = linkable.tryLinkBlock(player, sourcePos);
+
+        // Diagnostic logging for linking attempts
+        AstralSorcery.log.debug("Link attempt: player={}, source={}, target={}, sourceLinked={}, targetLinked={}",
+                player.getName().getString(), sourcePos, pos, sourceLinked, targetLinked);
 
         if (sourceLinked) {
             sourceLinkable.onBlockLinkCreate(player, pos);
