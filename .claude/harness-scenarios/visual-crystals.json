@@ -1,0 +1,30 @@
+[
+  { "op": "command", "arg": "gamemode creative" },
+  { "op": "command", "arg": "time set day" },
+  { "op": "command", "arg": "weather clear" },
+  { "op": "wait", "arg": "15" },
+
+  { "op": "creative_tab", "arg": "blocks" },
+  { "op": "wait", "arg": "12" },
+  { "op": "screenshot", "arg": "as_blocks_tab" },
+  { "op": "close_screen", "arg": "" },
+
+  { "op": "creative_tab", "arg": "items" },
+  { "op": "wait", "arg": "12" },
+  { "op": "screenshot", "arg": "as_items_tab" },
+  { "op": "close_screen", "arg": "" },
+
+  { "op": "command", "arg": "tp @s 0 100 0 0 20" },
+  { "op": "command", "arg": "fill -3 98 -3 3 98 5 minecraft:stone" },
+  { "op": "command", "arg": "fill -3 99 -3 3 104 5 minecraft:air" },
+  { "op": "command", "arg": "setblock 0 99 3 astralsorcery:collector_crystal" },
+  { "op": "command", "arg": "setblock -2 99 3 astralsorcery:celestial_collector_crystal" },
+  { "op": "command", "arg": "setblock 2 99 3 astralsorcery:altar" },
+  { "op": "wait", "arg": "20" },
+  { "op": "screenshot", "arg": "placed_crystals_world" },
+
+  { "op": "command", "arg": "tp @s 0 99 1 0 10" },
+  { "op": "wait", "arg": "10" },
+  { "op": "screenshot", "arg": "crystal_closeup" },
+  { "op": "quit", "arg": "" }
+]

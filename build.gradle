@@ -80,6 +80,27 @@ minecraft {
                 astralsorcery { source sourceSets.main }
             }
         }
+        // In-game test harness: boots the real client, auto-runs a scripted scenario
+        // (open GUIs, place/link blocks, generate structures), captures screenshots +
+        // state dumps to run/harness-out/, then quits. The harness code lives in
+        // src/main/java/.../test/harness and is INERT unless 'astralsorcery.harness'=true,
+        // so it never affects a production run. Scenario path defaults to
+        // run/harness-scenario.json (override with -Dastralsorcery.harness.scenario=...).
+        clientHarness {
+            parent minecraft.runs.client
+            workingDirectory project.file('run')
+            property 'astralsorcery.harness', 'true'
+            property 'astralsorcery.harness.scenario', file('run/harness-scenario.json').absolutePath
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', 'astralsorcery.refmap.json'
+
+            // Auto-load straight into the 'Test' save so the scenario has a world immediately.
+            args '--quickPlaySingleplayer', 'Test'
+
+            mods {
+                astralsorcery { source sourceSets.main }
+            }
+        }
     }
 }
 
@@ -184,6 +205,11 @@ checkstyle {
 
 // Only check main sources (not test infrastructure which uses Forge game-test patterns)
 checkstyleTest.enabled = false
+
+// The in-game test harness is dev-only tooling (mirrors the SpotBugs test.* exclusion).
+checkstyleMain {
+    exclude '**/hellfirepvp/astralsorcery/test/harness/**'
+}
 
 // ── SpotBugs ──────────────────────────────────────────────────────────────────
 spotbugs {
