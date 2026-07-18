@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -65,6 +66,13 @@ public final class HarnessRunner {
     private int tick;
     private int resumeAtTick;
 
+    // Multi-frame recording state (for the 'record' step / GIF capture).
+    private String recName;
+    private int recFramesLeft;
+    private int recInterval;
+    private int recNextTick;
+    private int recFrameIndex;
+
     HarnessRunner(String scenarioPath) {
         this.scenarioPath = scenarioPath;
         this.outDir = new File(Minecraft.getInstance().gameDirectory, "harness-out");
@@ -90,6 +98,10 @@ public final class HarnessRunner {
             log("=== harness start (world loaded at tick " + tick + ") ===");
             resumeAtTick = tick + 20; // let the world settle before the first step
             return;
+        }
+        if (recName != null) {
+            captureRecordingFrame(mc);
+            return; // hold step processing until the frame sequence completes
         }
         if (tick < resumeAtTick) {
             return;
@@ -131,8 +143,31 @@ public final class HarnessRunner {
             case "check_models" -> checkModels(mc, step.arg());
             case "dump_network" -> dumpNetwork(mc, step.arg());
             case "spawn_test_beam" -> spawnTestBeam(mc);
+            case "metric" -> emitMetricLiteral(step.arg());
+            case "record" -> startRecording(step.arg());
             case "quit" -> finish(mc);
             default -> log("unknown op: " + step.op());
+        }
+    }
+
+    /**
+     * Runs one probe op immediately, for live chat-triggered checks ({@link HarnessChatCommands}).
+     * Restricted to read-only probes so a stray chat message can't quit the client or mutate state.
+     */
+    public void runProbe(@Nonnull String op, @Nonnull String arg) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            return;
+        }
+        switch (op) {
+            case "check_models", "dump_network", "dump_creative_tabs", "metric", "screenshot" -> {
+                try {
+                    execute(mc, new Step(op, arg));
+                } catch (Exception ex) {
+                    log("probe " + op + " failed: " + ex);
+                }
+            }
+            default -> log("ignored non-probe chat op: " + op);
         }
     }
 
@@ -215,6 +250,10 @@ public final class HarnessRunner {
         badBlocks.forEach(s -> sb.append("  MISSING  astralsorcery:").append(s).append('\n'));
 
         writeFile("model-check_" + pad(name) + ".txt", sb.toString());
+        metric("AS_ITEM_COUNT", itemCount);
+        metric("AS_BLOCK_COUNT", blockCount);
+        metric("ITEM_MODELS_MISSING", badItems.size());
+        metric("BLOCK_MODELS_MISSING", badBlocks.size());
         log("model check: " + badItems.size() + "/" + itemCount + " items, "
                 + badBlocks.size() + "/" + blockCount + " blocks use MISSING model");
     }
@@ -230,6 +269,8 @@ public final class HarnessRunner {
         sb.append("=== SERVER graph ===\n");
         if (mc.getSingleplayerServer() == null) {
             sb.append("(no integrated server)\n");
+            metric("SERVER_SOURCES", -1);
+            metric("SERVER_LINKS", -1);
         } else {
             ServerLevel level = mc.getSingleplayerServer().overworld();
             WorldNetworkHandler handler = WorldNetworkHandler.getOrCreate(level);
@@ -239,10 +280,13 @@ public final class HarnessRunner {
                 sb.append("  source ").append(src.toShortString())
                         .append(" -> outgoing ").append(handler.getOutgoingTargets(src)).append('\n');
             }
+            metric("SERVER_SOURCES", handler.getSourcePositions().size());
+            metric("SERVER_LINKS", handler.getLinkCount());
         }
         sb.append("\n=== CLIENT render cache (what the beam renderer reads) ===\n");
         var sources = ClientStarlightNetworkCache.getAllSources();
         sb.append("cached sources=").append(sources.size()).append('\n');
+        metric("CLIENT_CACHE_SOURCES", sources.size());
         sources.forEach((pos, data) ->
                 sb.append("  ").append(pos.toShortString())
                         .append(" targets=").append(data.targets()).append('\n'));
@@ -271,6 +315,56 @@ public final class HarnessRunner {
                 + EffectManager.getInstance().getActiveEffectCount());
     }
 
+    /**
+     * Emits a machine-readable metric line to stdout (and the run log) in the form
+     * {@code [PLAYTEST_METRIC] KEY=VALUE}. The Python orchestrator streams these from the client's
+     * console/latest.log to evaluate scenarios and decide whether a gated repair pass is needed.
+     */
+    private void metric(String key, Object value) {
+        String line = "[PLAYTEST_METRIC] " + key + "=" + value;
+        System.out.println(line);
+        AstralSorcery.log.info("[harness] {}", line);
+    }
+
+    /** The {@code metric} step: emit a scenario-authored {@code KEY=VALUE} marker verbatim. */
+    private void emitMetricLiteral(String arg) {
+        int eq = arg.indexOf('=');
+        if (eq > 0) {
+            metric(arg.substring(0, eq).trim(), arg.substring(eq + 1).trim());
+        } else {
+            metric(arg.trim(), "1");
+        }
+    }
+
+    /** The {@code record} step: begin a frame sequence. Arg format: {@code name:frames:interval}. */
+    private void startRecording(String arg) {
+        String[] parts = arg.split(":");
+        recName = parts.length > 0 && !parts[0].isEmpty() ? pad(parts[0]) : "clip";
+        recFramesLeft = parts.length > 1 ? Math.max(1, parseInt(parts[1], 12)) : 12;
+        recInterval = parts.length > 2 ? Math.max(1, parseInt(parts[2], 3)) : 3;
+        recFrameIndex = 0;
+        recNextTick = tick; // capture the first frame immediately
+        log("recording " + recName + ": " + recFramesLeft + " frames every " + recInterval + " ticks");
+    }
+
+    /** Captures the next frame of an in-progress {@code record} sequence, or ends it. */
+    private void captureRecordingFrame(Minecraft mc) {
+        if (tick < recNextTick) {
+            return;
+        }
+        String file = "clip_" + recName + "_" + String.format("%03d", recFrameIndex) + ".png";
+        Screenshot.grab(outDir, file, mc.getMainRenderTarget(), component -> { });
+        recFrameIndex++;
+        recFramesLeft--;
+        recNextTick = tick + recInterval;
+        if (recFramesLeft <= 0) {
+            metric("RECORDING_" + recName.toUpperCase(java.util.Locale.ROOT) + "_FRAMES", recFrameIndex);
+            log("recording " + recName + " complete: " + recFrameIndex + " frames -> harness-out/screenshots/");
+            recName = null;
+            resumeAtTick = tick + SETTLE_TICKS;
+        }
+    }
+
     private void screenshot(Minecraft mc, String name) {
         String file = "shot_" + pad(name) + ".png";
         Screenshot.grab(outDir, file, mc.getMainRenderTarget(),
@@ -295,6 +389,8 @@ public final class HarnessRunner {
     private void dumpOneTab(StringBuilder sb, String label, CreativeModeTab tab,
                             CreativeModeTab.ItemDisplayParameters params) {
         sb.append("=== ").append(label).append(" ===\n");
+        String key = label.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("_+$", "")
+                .toUpperCase(java.util.Locale.ROOT);
         try {
             tab.buildContents(params);
             Collection<ItemStack> items = tab.getDisplayItems();
@@ -312,6 +408,8 @@ public final class HarnessRunner {
                 sb.append('\n');
             }
             sb.append("collector_crystal entries: ").append(collectors).append('\n');
+            metric("CREATIVE_" + key + "_COUNT", items.size());
+            metric("CREATIVE_" + key + "_COLLECTORS", collectors);
         } catch (Exception ex) {
             sb.append("!! buildContents THREW (tab truncated at this point): ").append(ex).append('\n');
             for (StackTraceElement el : ex.getStackTrace()) {
@@ -320,6 +418,7 @@ public final class HarnessRunner {
                     break;
                 }
             }
+            metric("CREATIVE_" + key + "_COUNT", -1); // -1 = buildContents threw (truncated)
         }
         sb.append('\n');
     }

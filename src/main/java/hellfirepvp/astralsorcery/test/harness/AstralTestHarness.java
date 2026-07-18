@@ -49,6 +49,10 @@ public final class AstralTestHarness {
         }
         String scenario = System.getProperty(SCENARIO_PROP, "run/harness-scenario.json");
         AstralSorcery.log.info("[harness] enabled — scenario: {}", scenario);
-        event.enqueueWork(() -> MinecraftForge.EVENT_BUS.register(new HarnessRunner(scenario)));
+        event.enqueueWork(() -> {
+            HarnessRunner runner = new HarnessRunner(scenario);
+            MinecraftForge.EVENT_BUS.register(runner);
+            MinecraftForge.EVENT_BUS.register(new HarnessChatCommands(runner));
+        });
     }
 }

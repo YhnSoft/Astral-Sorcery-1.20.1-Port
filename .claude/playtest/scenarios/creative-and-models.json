@@ -1,0 +1,7 @@
+[
+  { "op": "command", "arg": "gamemode creative" },
+  { "op": "wait", "arg": "15" },
+  { "op": "check_models", "arg": "all" },
+  { "op": "dump_creative_tabs", "arg": "orchestrator" },
+  { "op": "quit", "arg": "" }
+]

@@ -1,0 +1,4 @@
+{
+  "SERVER_LINKS": { "min": 1 },
+  "CLIENT_CACHE_SOURCES": { "min": 1 }
+}

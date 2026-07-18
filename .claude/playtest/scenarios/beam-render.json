@@ -1,0 +1,15 @@
+[
+  { "op": "command", "arg": "gamemode creative" },
+  { "op": "command", "arg": "effect give @s minecraft:night_vision 99999 0 true" },
+  { "op": "command", "arg": "tp @s 50 150 50 0 0" },
+  { "op": "command", "arg": "fill 45 148 45 55 148 60 minecraft:deepslate_bricks" },
+  { "op": "command", "arg": "fill 45 149 45 55 172 60 minecraft:air" },
+  { "op": "command", "arg": "setblock 50 149 54 astralsorcery:well" },
+  { "op": "command", "arg": "setblock 50 153 54 astralsorcery:collector_crystal" },
+  { "op": "command", "arg": "time set 18000" },
+  { "op": "command", "arg": "tp @s 50 151 49 0 3" },
+  { "op": "wait", "arg": "120" },
+  { "op": "dump_network", "arg": "beam" },
+  { "op": "record", "arg": "beam:10:4" },
+  { "op": "quit", "arg": "" }
+]
