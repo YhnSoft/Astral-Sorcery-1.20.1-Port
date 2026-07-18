@@ -8,13 +8,27 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.client.effect.EffectHelper;
+import hellfirepvp.astralsorcery.client.effect.EffectManager;
 import hellfirepvp.astralsorcery.common.lib.CreativeTabsAS;
+import hellfirepvp.astralsorcery.common.starlight.ClientStarlightNetworkCache;
+import hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
+
+import java.awt.Color;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -114,6 +128,9 @@ public final class HarnessRunner {
                 log("closed screen");
             }
             case "dump_creative_tabs" -> dumpCreativeTabs(mc, step.arg());
+            case "check_models" -> checkModels(mc, step.arg());
+            case "dump_network" -> dumpNetwork(mc, step.arg());
+            case "spawn_test_beam" -> spawnTestBeam(mc);
             case "quit" -> finish(mc);
             default -> log("unknown op: " + step.op());
         }
@@ -147,6 +164,111 @@ public final class HarnessRunner {
         }
         mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), true));
         log("opened creative on AS " + which + " tab");
+    }
+
+    /**
+     * Programmatic render check: for every astralsorcery item and block, resolve the baked model
+     * and report which fall back to the missing-model placeholder (= renders as the black/purple
+     * "missing texture" or an empty icon). This removes subjective screenshot reading — a model
+     * that equals the ModelManager's missing model is definitively broken. Writes a report listing
+     * every offender so the exact broken items/blocks are named.
+     */
+    private void checkModels(Minecraft mc, String name) {
+        BakedModel missing = mc.getModelManager().getMissingModel();
+        StringBuilder sb = new StringBuilder();
+
+        List<String> badItems = new ArrayList<>();
+        int itemCount = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!"astralsorcery".equals(id.getNamespace())) {
+                continue;
+            }
+            itemCount++;
+            ItemStack stack = new ItemStack(item);
+            BakedModel model = mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0);
+            if (model == missing) {
+                badItems.add(id.getPath());
+            }
+        }
+
+        List<String> badBlocks = new ArrayList<>();
+        int blockCount = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!"astralsorcery".equals(id.getNamespace())) {
+                continue;
+            }
+            blockCount++;
+            BlockState state = block.defaultBlockState();
+            BakedModel model = mc.getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+            if (model == missing) {
+                badBlocks.add(id.getPath());
+            }
+        }
+
+        sb.append("=== AS ITEM MODELS: ").append(badItems.size()).append(" of ").append(itemCount)
+                .append(" use the MISSING model ===\n");
+        badItems.forEach(s -> sb.append("  MISSING  astralsorcery:").append(s).append('\n'));
+        sb.append("\n=== AS BLOCK MODELS: ").append(badBlocks.size()).append(" of ").append(blockCount)
+                .append(" use the MISSING model ===\n");
+        badBlocks.forEach(s -> sb.append("  MISSING  astralsorcery:").append(s).append('\n'));
+
+        writeFile("model-check_" + pad(name) + ".txt", sb.toString());
+        log("model check: " + badItems.size() + "/" + itemCount + " items, "
+                + badBlocks.size() + "/" + blockCount + " blocks use MISSING model");
+    }
+
+    /**
+     * Dumps the starlight network state on BOTH sides to pinpoint where the beam pipeline breaks:
+     * the integrated server's graph (sources + their outgoing targets + link count) and the client
+     * render cache the beam renderer reads from. Server-has-targets + empty-client-cache = the
+     * server→client sync is broken; populated-client-cache + no visible beam = the renderer is broken.
+     */
+    private void dumpNetwork(Minecraft mc, String name) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== SERVER graph ===\n");
+        if (mc.getSingleplayerServer() == null) {
+            sb.append("(no integrated server)\n");
+        } else {
+            ServerLevel level = mc.getSingleplayerServer().overworld();
+            WorldNetworkHandler handler = WorldNetworkHandler.getOrCreate(level);
+            sb.append("sources=").append(handler.getSourcePositions().size())
+                    .append("  links=").append(handler.getLinkCount()).append('\n');
+            for (BlockPos src : handler.getSourcePositions()) {
+                sb.append("  source ").append(src.toShortString())
+                        .append(" -> outgoing ").append(handler.getOutgoingTargets(src)).append('\n');
+            }
+        }
+        sb.append("\n=== CLIENT render cache (what the beam renderer reads) ===\n");
+        var sources = ClientStarlightNetworkCache.getAllSources();
+        sb.append("cached sources=").append(sources.size()).append('\n');
+        sources.forEach((pos, data) ->
+                sb.append("  ").append(pos.toShortString())
+                        .append(" targets=").append(data.targets()).append('\n'));
+        writeFile("network_" + pad(name) + ".txt", sb.toString());
+        log("dumped network: server sources="
+                + (mc.getSingleplayerServer() == null ? "?" :
+                   WorldNetworkHandler.getOrCreate(mc.getSingleplayerServer().overworld()).getSourcePositions().size())
+                + ", client cache=" + sources.size());
+    }
+
+    /**
+     * Directly spawns a bright light beam and a particle at a fixed offset in front of the player,
+     * bypassing LightbeamRenderHelper entirely. This isolates the RENDER path from the SPAWN path:
+     * if this beam is visible, EntityVisualFX rendering works and the bug is upstream (the network
+     * beam never gets spawned); if it is NOT visible, the render path itself is broken. Logs the
+     * live EffectManager count so we also know whether effects are being integrated at all.
+     */
+    private void spawnTestBeam(Minecraft mc) {
+        Vec3 p = mc.player.position();
+        // A vertical beam 3 blocks ahead of the player (along +Z, which the scenario faces).
+        Vec3 from = new Vec3(p.x, p.y + 2.5, p.z + 3);
+        Vec3 to = new Vec3(p.x, p.y - 1.5, p.z + 3);
+        EffectHelper.lightbeam(from, to, new Color(255, 80, 80), 0.25f, 200);
+        EffectHelper.sparkle(new Vec3(p.x, p.y + 1, p.z + 2), new Color(80, 255, 80), 1.5f, 200);
+        log("spawned TEST beam " + from + "->" + to + "; EffectManager active="
+                + EffectManager.getInstance().getActiveEffectCount());
     }
 
     private void screenshot(Minecraft mc, String name) {

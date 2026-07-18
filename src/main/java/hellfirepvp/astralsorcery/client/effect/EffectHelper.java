@@ -139,7 +139,7 @@ public final class EffectHelper {
      */
     @Nonnull
     public static FXLightbeam lightbeamStarlight(@Nonnull Vec3 from, @Nonnull Vec3 to, int maxAge) {
-        return lightbeam(from, to, new Color(140, 180, 255), 0.06f, maxAge);
+        return lightbeam(from, to, new Color(140, 180, 255), 0.16f, maxAge);
     }
 
     // =========================================================================

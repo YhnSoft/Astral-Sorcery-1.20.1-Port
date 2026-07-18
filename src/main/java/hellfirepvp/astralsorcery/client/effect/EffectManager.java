@@ -9,8 +9,10 @@ package hellfirepvp.astralsorcery.client.effect;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -124,21 +126,33 @@ public final class EffectManager {
     /**
      * Render all active effects, batched by render type.
      *
-     * @param poseStack    the camera-relative pose stack
+     * @param poseStack    the pose stack from {@code RenderLevelStageEvent}, whose origin is the
+     *                     camera position (camera-relative). Effects address vertices in absolute
+     *                     world coordinates, so this method first translates the stack by the
+     *                     negated camera position to move the origin to the world origin — without
+     *                     it, every effect renders offset by the camera position (off-screen), which
+     *                     is why beams and particles were invisible.
      * @param bufferSource the buffer source for obtaining vertex consumers
      * @param partialTick  partial tick for interpolation
      */
     public void render(@Nonnull PoseStack poseStack,
                         @Nonnull MultiBufferSource bufferSource,
                         float partialTick) {
-        for (Map.Entry<RenderType, List<EntityVisualFX>> entry : effectsByType.entrySet()) {
-            List<EntityVisualFX> effects = entry.getValue();
-            if (effects.isEmpty()) continue;
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        poseStack.pushPose();
+        poseStack.translate(-cam.x, -cam.y, -cam.z);
+        try {
+            for (Map.Entry<RenderType, List<EntityVisualFX>> entry : effectsByType.entrySet()) {
+                List<EntityVisualFX> effects = entry.getValue();
+                if (effects.isEmpty()) continue;
 
-            VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
-            for (EntityVisualFX fx : effects) {
-                fx.renderEffect(poseStack, buffer, partialTick);
+                VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
+                for (EntityVisualFX fx : effects) {
+                    fx.renderEffect(poseStack, buffer, partialTick);
+                }
             }
+        } finally {
+            poseStack.popPose();
         }
     }
 

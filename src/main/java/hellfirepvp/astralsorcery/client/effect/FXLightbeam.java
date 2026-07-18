@@ -26,6 +26,10 @@ import java.awt.Color;
 @OnlyIn(Dist.CLIENT)
 public class FXLightbeam extends EntityVisualFX {
 
+    /** The beam texture is a sprite sheet of animation frames laid out in this grid. */
+    private static final int SHEET_COLS = 16;
+    private static final int SHEET_ROWS = 4;
+
     private final double targetX;
     private final double targetY;
     private final double targetZ;
@@ -78,6 +82,19 @@ public class FXLightbeam extends EntityVisualFX {
 
         float width = beamWidth * getScaleX();
 
-        RenderingUtils.renderLightBeam(buffer, poseStack, from, to, width, r, g, b, alpha);
+        // Sample a single frame of the beam sprite sheet (mapping the whole sheet renders its
+        // mostly-black gaps — an invisible beam under additive blending). The sheet's frames are
+        // near-identical vertical beams, so a fixed frame gives a steady beam without flicker; the
+        // texture is inset slightly to stay within the bright streak and off the frame's black edge.
+        float cellU = 1.0f / SHEET_COLS;
+        float cellV = 1.0f / SHEET_ROWS;
+        float insetU = cellU * 0.12f;
+        float uMin = insetU;
+        float uMax = cellU - insetU;
+        float vMin = 0.0f;
+        float vMax = cellV;
+
+        RenderingUtils.renderLightBeam(buffer, poseStack, from, to, width, r, g, b, alpha,
+                uMin, vMin, uMax, vMax);
     }
 }

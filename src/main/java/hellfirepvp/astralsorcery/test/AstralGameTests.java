@@ -443,6 +443,40 @@ public class AstralGameTests {
         helper.succeed();
     }
 
+    /**
+     * END-TO-END auto-link reproduction (the "linking is broken" report). Places a real
+     * collector crystal (source) directly above a real well (receiver) in range, lets both
+     * block entities load and register, then asserts the collector actually AUTO-LINKED to the
+     * receiver below it. This exercises the real BlockEntity registration + auto-link path
+     * (BlockEntityCollectorCrystal#onFirstTick -> attemptAutoLinkFrom, and the well's
+     * attemptAutoLinkTo), which is where load-order bugs hide — unlike the manual-graph tests
+     * that call registerSource/addLink directly. If no link forms, beams never sync and linking
+     * appears dead in-game.
+     */
+    @GameTest(template = PLATFORM)
+    public void testCollectorAutoLinksToReceiverBelow(GameTestHelper helper) {
+        BlockPos receiverRel = new BlockPos(4, 1, 4);
+        BlockPos collectorRel = new BlockPos(4, 4, 4);
+        helper.setBlock(receiverRel, BlocksAS.WELL.get().defaultBlockState());
+        helper.setBlock(collectorRel, BlocksAS.COLLECTOR_CRYSTAL.get().defaultBlockState());
+
+        helper.runAfterDelay(15, () -> {
+            ServerLevel level = helper.getLevel();
+            WorldNetworkHandler handler = WorldNetworkHandler.getOrCreate(level);
+            BlockPos receiverAbs = helper.absolutePos(receiverRel);
+            BlockPos collectorAbs = helper.absolutePos(collectorRel);
+
+            helper.assertTrue(handler.hasSource(collectorAbs),
+                    "Collector crystal must register as a starlight source after placement");
+            helper.assertTrue(handler.hasReceiver(receiverAbs),
+                    "Well must register as a starlight receiver after placement");
+            List<BlockPos> targets = handler.getOutgoingTargets(collectorAbs);
+            helper.assertTrue(targets.contains(receiverAbs),
+                    "Collector must auto-link to the receiver below it; outgoing targets = " + targets);
+            helper.succeed();
+        });
+    }
+
     // ========================================================================
     // System 3: Perk dimensions — perksWorkInAllDimensions gate
     // ========================================================================

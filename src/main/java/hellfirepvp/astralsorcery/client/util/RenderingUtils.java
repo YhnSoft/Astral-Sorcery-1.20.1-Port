@@ -185,26 +185,61 @@ public final class RenderingUtils {
                                         @Nonnull Vec3 to,
                                         float beamWidth,
                                         float r, float g, float b, float a) {
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        Vec3 beamDir = to.subtract(from).normalize();
-        Vec3 cameraToBeam = from.subtract(cameraPos).normalize();
-        Vec3 perpendicular = beamDir.cross(cameraToBeam).normalize().scale(beamWidth);
+        // The lightbeam texture is a sprite sheet; use its first frame by default.
+        renderLightBeam(buffer, poseStack, from, to, beamWidth, r, g, b, a, 0, 0, 1, 1);
+    }
 
+    /**
+     * Render a light beam sampling an explicit sub-rectangle of the beam texture. The beam texture
+     * is a sprite sheet (grid of animation frames); callers must pass a single frame's UV rect —
+     * mapping the whole sheet (0..1) renders mostly the sheet's black gaps and, under additive
+     * blending, an invisible beam.
+     */
+    public static void renderLightBeam(@Nonnull VertexConsumer buffer,
+                                        @Nonnull PoseStack poseStack,
+                                        @Nonnull Vec3 from,
+                                        @Nonnull Vec3 to,
+                                        float beamWidth,
+                                        float r, float g, float b, float a,
+                                        float uMin, float vMin, float uMax, float vMax) {
+        Vec3 delta = to.subtract(from);
+        double len = delta.length();
+        if (len < 1.0e-4) {
+            return; // degenerate beam (source == target)
+        }
+        Vec3 beamDir = delta.scale(1.0 / len);
+
+        // Camera-facing perpendicular. Guard the parallel case (camera in line with the beam),
+        // where the cross product is ~zero and normalize() would yield NaN vertices (invisible beam).
+        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraToBeam = from.subtract(cameraPos);
+        cameraToBeam = cameraToBeam.lengthSqr() < 1.0e-6 ? new Vec3(0, 0, 1) : cameraToBeam.normalize();
+        Vec3 perpendicular = beamDir.cross(cameraToBeam);
+        if (perpendicular.lengthSqr() < 1.0e-6) {
+            // Beam parallel to view: pick any stable perpendicular to the beam.
+            perpendicular = Math.abs(beamDir.y) < 0.99 ? beamDir.cross(new Vec3(0, 1, 0))
+                                                       : beamDir.cross(new Vec3(1, 0, 0));
+        }
+        perpendicular = perpendicular.normalize().scale(beamWidth);
+
+        // Translate the (camera-relative) pose stack to the source and emit the quad in local
+        // coordinates — the same proven pattern as renderFacingQuad. Emitting absolute world
+        // coordinates through the raw matrix does not render reliably.
+        poseStack.pushPose();
+        poseStack.translate(from.x, from.y, from.z);
         Matrix4f mat = poseStack.last().pose();
-        float fx = (float) from.x;
-        float fy = (float) from.y;
-        float fz = (float) from.z;
-        float tx = (float) to.x;
-        float ty = (float) to.y;
-        float tz = (float) to.z;
+        float dx = (float) delta.x;
+        float dy = (float) delta.y;
+        float dz = (float) delta.z;
         float px = (float) perpendicular.x;
         float py = (float) perpendicular.y;
         float pz = (float) perpendicular.z;
 
-        vertex(buffer, mat, fx - px, fy - py, fz - pz, r, g, b, a, 0, 0);
-        vertex(buffer, mat, tx - px, ty - py, tz - pz, r, g, b, a, 0, 1);
-        vertex(buffer, mat, tx + px, ty + py, tz + pz, r, g, b, a, 1, 1);
-        vertex(buffer, mat, fx + px, fy + py, fz + pz, r, g, b, a, 1, 0);
+        vertex(buffer, mat, -px, -py, -pz, r, g, b, a, uMin, vMin);
+        vertex(buffer, mat, dx - px, dy - py, dz - pz, r, g, b, a, uMin, vMax);
+        vertex(buffer, mat, dx + px, dy + py, dz + pz, r, g, b, a, uMax, vMax);
+        vertex(buffer, mat, px, py, pz, r, g, b, a, uMax, vMin);
+        poseStack.popPose();
     }
 
     // =========================================================================
