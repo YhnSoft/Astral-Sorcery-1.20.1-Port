@@ -1,0 +1,27 @@
+{
+  "id": "WO-0001",
+  "title": "Verify starlight transmission runtime behaviour via real-engine GameTests",
+  "phase": "phase2-logic",
+  "scope": [
+    "hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler",
+    "hellfirepvp.astralsorcery.common.starlight.IStarlightReceiver",
+    "hellfirepvp.astralsorcery.common.starlight.IStarlightSource"
+  ],
+  "dependsOn": [],
+  "acceptanceGates": [
+    "compile",
+    "checkstyle",
+    "spotbugs",
+    "gametest"
+  ],
+  "references": [
+    "deltas#5-networking",
+    "toolchain-and-gates"
+  ],
+  "definitionOfDone": "The starlight transmission system has runtime behaviour coverage that drives the real StarlightDistributor.distribute() (the engine WorldNetworkHandler.tick() uses) rather than a re-derived formula or a re-implemented simulator. GameTests assert: lossless direct delivery, per-block (1-loss)^distance attenuation, transmission-node efficiency, combined loss+efficiency, even fan-out split, and the BFS depth ceiling. compile + checkstyle + spotbugs + gametest all green on the dedicated GameTest server.",
+  "attempts": 0,
+  "maxAttempts": 3,
+  "status": "passed",
+  "history": [],
+  "justification": null
+}

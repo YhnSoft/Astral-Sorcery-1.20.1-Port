@@ -1,0 +1,58 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '4.1.+', changing: true
+    }
+}
+apply plugin: 'net.minecraftforge.gradle'
+
+version = '1.0'
+group = 'ashprobe'
+archivesBaseName = 'ashprobe'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    // Same MCP mappings the AstralSorcery 1.16 source was written against -> readable names
+    mappings channel: 'snapshot', version: '20201028-1.16.3'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            // Harness flag: the probe mod only activates when this is set to true
+            property 'ashprobe.harness', 'true'
+            mods {
+                ashprobe {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
+    mavenCentral()
+    // Local released mod jars live here. fg.deobf requires a real repository (not files(...))
+    // to actually remap SRG->MCP; a flatDir repo is the FG-documented way to do that.
+    flatDir { dir 'libs' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
+
+    // The real released 1.16.5 mods, loaded (deobfuscated) as runtime mods.
+    // No source compile of AstralSorcery -> no third-party maven dependency risk.
+    // flatDir matches <name>-<version>.jar in libs/ (group is ignored by flatDir).
+    runtimeOnly fg.deobf('local:observerlib:1.16.5-1.5.3')
+    runtimeOnly fg.deobf('local:curios-forge:1.16.5-4.1.0.0')
+    runtimeOnly fg.deobf('local:astralsorcery:1.16.5-1.14.1')
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}

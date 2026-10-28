@@ -1,0 +1,22 @@
+{
+  "_comment": "Verification Ladder definition. Tasks map to ForgeGradle run/verify tasks already configured in build.gradle. run-gates.ps1 reads this; nothing here executes code.",
+  "maxAttempts": 3,
+  "gates": [
+    { "id": "compile",     "task": "compileJava",       "args": [], "heavy": false, "description": "javac against Forge 47.3.0 MDK; -Xlint:unchecked,rawtypes on" },
+    { "id": "checkstyle",  "task": "checkstyleMain",     "args": [], "heavy": false, "description": "Checkstyle 10.17, config/checkstyle, ignoreFailures=false" },
+    { "id": "spotbugs",    "task": "spotbugsMain",       "args": [], "heavy": false, "description": "SpotBugs 4.8.6, config/spotbugs/exclude.xml, ignoreFailures=false" },
+    { "id": "datagen",     "task": "runData",            "args": [], "heavy": true,  "description": "datagen --all --validate (Asset Converter output gate)" },
+    { "id": "unit",        "task": "test",               "args": [], "heavy": false, "description": "JUnit 5 (useJUnitPlatform)" },
+    { "id": "gametest",    "task": "runGameTestServer",  "args": [], "heavy": true,  "description": "boots a server, runs @GameTest in namespace astralsorcery" },
+    { "id": "client_boot", "task": "runClient",          "args": [], "heavy": true,  "description": "client smoke boot — run-gates uses a timeout/auto-quit harness for this rung" },
+    { "id": "integration", "task": "build",              "args": [], "heavy": true,  "description": "full assembly incl. compile + checkstyle + spotbugs + test" }
+  ],
+  "phases": [
+    { "name": "phase0-toolchain",    "gates": ["compile", "checkstyle", "spotbugs"] },
+    { "name": "phase1-registration", "gates": ["compile", "checkstyle", "spotbugs"] },
+    { "name": "phase2-logic",        "gates": ["compile", "checkstyle", "spotbugs", "unit", "gametest"] },
+    { "name": "phase3-render",       "gates": ["compile", "checkstyle", "spotbugs", "client_boot"] },
+    { "name": "phase4-data",         "gates": ["compile", "datagen"] },
+    { "name": "phase5-integration",  "gates": ["integration", "gametest"] }
+  ]
+}

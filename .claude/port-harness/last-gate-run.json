@@ -1,0 +1,28 @@
+{
+  "workOrder": "WO-0001",
+  "runAt": "2026-06-22T23:02:50.5687692-04:00",
+  "gates": [
+    {
+      "id": "compile",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "id": "checkstyle",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "id": "spotbugs",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "id": "gametest",
+      "passed": true,
+      "exitCode": 0
+    }
+  ],
+  "flags": [],
+  "allPassed": true
+}

@@ -1,0 +1,23 @@
+{
+  "_note": "ILLUSTRATIVE example. The scope ids are placeholders until build-manifest.ps1 populates manifest.json with real fully-qualified class names; replace them with actual ids before running loop.ps1.",
+  "id": "WO-0001",
+  "title": "Port the block registration backbone (Material removal + DeferredRegister)",
+  "phase": "phase1-registration",
+  "scope": [
+    "hellfirepvp.astralsorcery.common.block.BlockMarble",
+    "hellfirepvp.astralsorcery.common.block.BlockCustomOre",
+    "hellfirepvp.astralsorcery.common.registry.RegistryBlocks"
+  ],
+  "dependsOn": [],
+  "acceptanceGates": ["compile", "checkstyle", "spotbugs"],
+  "references": [
+    "deltas#3-blocks-and-items",
+    "deltas#2-registration-backbone"
+  ],
+  "definitionOfDone": "All block classes use BlockBehaviour.Properties.of() with explicit MapColor + SoundType (Material is gone in 1.20), registered via DeferredRegister<Block>(ForgeRegistries.BLOCKS). No leftover 1.16 Material.* references. Behavior (hardness, tool, sound) matches the Reference Source. compile + checkstyle + spotbugs all green.",
+  "attempts": 0,
+  "maxAttempts": 3,
+  "status": "pending",
+  "history": [],
+  "justification": null
+}

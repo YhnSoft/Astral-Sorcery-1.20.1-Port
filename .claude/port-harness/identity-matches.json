@@ -1,0 +1,467 @@
+{
+  "hellfirepvp.astralsorcery.common.block.tile.BlockIlluminator": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/block/BlockIlluminator.java",
+    "matchedName": "BlockIlluminator",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.tile.base.TileEntitySynchronized": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/tile/base/BlockEntitySynchronized.java",
+    "matchedName": "BlockEntitySynchronized",
+    "exactName": false
+  },
+  "hellfirepvp.astralsorcery.common.tile.base.TileEntityTick": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/tile/base/BlockEntityTick.java",
+    "matchedName": "BlockEntityTick",
+    "exactName": false
+  },
+  "hellfirepvp.astralsorcery.common.capability.ChunkFluidEntry": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/data/world/ChunkFluidEntry.java",
+    "matchedName": "ChunkFluidEntry",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.ActiveSimpleAltarRecipe": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/crafting/recipe/ActiveSimpleAltarRecipe.java",
+    "matchedName": "ActiveSimpleAltarRecipe",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.event.handler.EventHandlerMisc": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/event/EventHandlerMisc.java",
+    "matchedName": "EventHandlerMisc",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.data.config.ClientConfig": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/data/config/ClientConfig.java",
+    "matchedName": "ClientConfig",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.effect.handler.EffectHelper": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/effect/EffectHelper.java",
+    "matchedName": "EffectHelper",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.effect.vfx.FXCube": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/effect/FXCube.java",
+    "matchedName": "FXCube",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.effect.vfx.FXFacingSprite": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/effect/FXFacingSprite.java",
+    "matchedName": "FXFacingSprite",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.effect.vfx.FXLightbeam": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/effect/FXLightbeam.java",
+    "matchedName": "FXLightbeam",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.effect.vfx.FXLightning": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/effect/FXLightning.java",
+    "matchedName": "FXLightning",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.lib.KeyBindingsAS": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/input/KeyBindingsAS.java",
+    "matchedName": "KeyBindingsAS",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.screen.journal.page.RenderablePage": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/data/journal/RenderablePage.java",
+    "matchedName": "RenderablePage",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.client.sky.astral.AstralSkyRenderer": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/sky/AstralSkyRenderer.java",
+    "matchedName": "AstralSkyRenderer",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.block.blackmarble.BlockBlackMarblePillar": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/block/marble/BlockBlackMarblePillar.java",
+    "matchedName": "BlockBlackMarblePillar",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.block.infusedwood.BlockInfusedWood": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/block/BlockInfusedWood.java",
+    "matchedName": "BlockInfusedWood",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectAevitas": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectAevitas.java",
+    "matchedName": "CEffectAevitas",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectArmara": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectArmara.java",
+    "matchedName": "CEffectArmara",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectBootes": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectBootes.java",
+    "matchedName": "CEffectBootes",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectDiscidia": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectDiscidia.java",
+    "matchedName": "CEffectDiscidia",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectEvorsio": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectEvorsio.java",
+    "matchedName": "CEffectEvorsio",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectFornax": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectFornax.java",
+    "matchedName": "CEffectFornax",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectHorologium": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectHorologium.java",
+    "matchedName": "CEffectHorologium",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectLucerna": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectLucerna.java",
+    "matchedName": "CEffectLucerna",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectMineralis": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectMineralis.java",
+    "matchedName": "CEffectMineralis",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectOctans": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectOctans.java",
+    "matchedName": "CEffectOctans",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectPelotrio": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectPelotrio.java",
+    "matchedName": "CEffectPelotrio",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectVicio": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/constellation/effect/CEffectVicio.java",
+    "matchedName": "CEffectVicio",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.custom.RecipeDyeableChangeColor": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/crafting/recipe/RecipeDyeableChangeColor.java",
+    "matchedName": "RecipeDyeableChangeColor",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/AltarRecipeEffect.java",
+    "matchedName": "AltarRecipeEffect",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectAttunementSparkle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectAttunementSparkle.java",
+    "matchedName": "BuiltInEffectAttunementSparkle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectConstellationFinish": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectConstellationFinish.java",
+    "matchedName": "BuiltInEffectConstellationFinish",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectConstellationLines": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectConstellationLines.java",
+    "matchedName": "BuiltInEffectConstellationLines",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectDiscoveryCentralBeam": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectDiscoveryCentralBeam.java",
+    "matchedName": "BuiltInEffectDiscoveryCentralBeam",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectTraitFocusCircle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectTraitFocusCircle.java",
+    "matchedName": "BuiltInEffectTraitFocusCircle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.BuiltInEffectTraitRelayHighlight": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/BuiltInEffectTraitRelayHighlight.java",
+    "matchedName": "BuiltInEffectTraitRelayHighlight",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectAltarDefaultLightbeams": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectAltarDefaultLightbeams.java",
+    "matchedName": "EffectAltarDefaultLightbeams",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectAltarDefaultSparkle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectAltarDefaultSparkle.java",
+    "matchedName": "EffectAltarDefaultSparkle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectAltarFocusSparkle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectAltarFocusSparkle.java",
+    "matchedName": "EffectAltarFocusSparkle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectAltarRandomSparkle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectAltarRandomSparkle.java",
+    "matchedName": "EffectAltarRandomSparkle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectFocusDustSwirl": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectFocusDustSwirl.java",
+    "matchedName": "EffectFocusDustSwirl",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectFocusEdge": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectFocusEdge.java",
+    "matchedName": "EffectFocusEdge",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectGatewayEdge": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectGatewayEdge.java",
+    "matchedName": "EffectGatewayEdge",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectLargeDustSwirl": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectLargeDustSwirl.java",
+    "matchedName": "EffectLargeDustSwirl",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectLiquidBurst": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectLiquidBurst.java",
+    "matchedName": "EffectLiquidBurst",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectLuminescenceFlare": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectLuminescenceFlare.java",
+    "matchedName": "EffectLuminescenceFlare",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectPillarLightbeams": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectPillarLightbeams.java",
+    "matchedName": "EffectPillarLightbeams",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectPillarSparkle": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectPillarSparkle.java",
+    "matchedName": "EffectPillarSparkle",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectUpgradeAltar": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectUpgradeAltar.java",
+    "matchedName": "EffectUpgradeAltar",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.EffectVortexPlane": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/EffectVortexPlane.java",
+    "matchedName": "EffectVortexPlane",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.IFocusEffect": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/crafting/effect/altar/IFocusEffect.java",
+    "matchedName": "IFocusEffect",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.event.handler.EventHandlerBlockStorage": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/event/EventHandlerBlockStorage.java",
+    "matchedName": "EventHandlerBlockStorage",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.event.handler.EventHandlerInteract": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/event/EventHandlerInteract.java",
+    "matchedName": "EventHandlerInteract",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/ItemIlluminationPowder.java",
+    "matchedName": "ItemIlluminationPowder",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/ItemNocturnalPowder.java",
+    "matchedName": "ItemNocturnalPowder",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStarAevitas": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStarAevitas.java",
+    "matchedName": "ItemShiftingStarAevitas",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStarArmara": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStarArmara.java",
+    "matchedName": "ItemShiftingStarArmara",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStarDiscidia": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStarDiscidia.java",
+    "matchedName": "ItemShiftingStarDiscidia",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStarEvorsio": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStarEvorsio.java",
+    "matchedName": "ItemShiftingStarEvorsio",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStarVicio": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStarVicio.java",
+    "matchedName": "ItemShiftingStarVicio",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.lib.StructureTypesAS": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/world/structure/StructureTypesAS.java",
+    "matchedName": "StructureTypesAS",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/lib/EntityTypesAS.java",
+    "matchedName": "EntityTypesAS",
+    "exactName": false
+  },
+  "hellfirepvp.astralsorcery.common.perk.data.PerkTreeData": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/PerkTreeData.java",
+    "matchedName": "PerkTreeData",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.focus.FocusPerk": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/FocusPerk.java",
+    "matchedName": "FocusPerk",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.focus.KeyAlcara": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/key/KeyAlcara.java",
+    "matchedName": "KeyAlcara",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.focus.KeyGelu": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/key/KeyGelu.java",
+    "matchedName": "KeyGelu",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.focus.KeyUlteria": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/key/KeyUlteria.java",
+    "matchedName": "KeyUlteria",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.focus.KeyVorux": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/key/KeyVorux.java",
+    "matchedName": "KeyVorux",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.node.socket.GemSocketPerk": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/node/GemSocketPerk.java",
+    "matchedName": "GemSocketPerk",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/effect/PerkAttributeHelper.java",
+    "matchedName": "PerkAttributeHelper",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.PerkEffectHelper": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/effect/PerkEffectHelper.java",
+    "matchedName": "PerkEffectHelper",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/PerkTreePoint.java",
+    "matchedName": "PerkTreePoint",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.perk.type.ModifierType": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/perk/modifier/ModifierType.java",
+    "matchedName": "ModifierType",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.starlight.network.StarlightNetworkRegistry": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/starlight/StarlightNetworkRegistry.java",
+    "matchedName": "StarlightNetworkRegistry",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.util.IngredientHelper": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/util/IngredientHelper.java",
+    "matchedName": "IngredientHelper",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.util.time.TimeStopController": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/auxiliary/TimeStopController.java",
+    "matchedName": "TimeStopController",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.util.world.WorldSeedCache": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/client/util/world/WorldSeedCache.java",
+    "matchedName": "WorldSeedCache",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.datagen.AstralDataGenerator": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/datagen/AstralDataGenerator.java",
+    "matchedName": "AstralDataGenerator",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.datagen.data.loot.AstralLootTableProvider": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/datagen/AstralLootTableProvider.java",
+    "matchedName": "AstralLootTableProvider",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.datagen.data.recipes.AstralRecipeProvider": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/datagen/AstralRecipeProvider.java",
+    "matchedName": "AstralRecipeProvider",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.mixin.client.MixinItemStack": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/mixin/MixinItemStack.java",
+    "matchedName": "MixinItemStack",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.item.EntityCrystal": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityCrystal.java",
+    "matchedName": "EntityCrystal",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.item.EntityDazzlingGem": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityDazzlingGem.java",
+    "matchedName": "EntityDazzlingGem",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.item.EntityItemExplosionResistant": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityItemExplosionResistant.java",
+    "matchedName": "EntityItemExplosionResistant",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.item.EntityItemHighlighted": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityItemHighlighted.java",
+    "matchedName": "EntityItemHighlighted",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.item.EntityStarmetal": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityStarmetal.java",
+    "matchedName": "EntityStarmetal",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.technical.EntityGrapplingHook": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityGrapplingHook.java",
+    "matchedName": "EntityGrapplingHook",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.entity.technical.EntityObservatoryHelper": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/entity/EntityObservatoryHelper.java",
+    "matchedName": "EntityObservatoryHelper",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.ItemAquamarine": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/gem/ItemAquamarine.java",
+    "matchedName": "ItemAquamarine",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemPerkSeal": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/ItemPerkSeal.java",
+    "matchedName": "ItemPerkSeal",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.item.useables.ItemShiftingStar": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/item/useeffect/ItemShiftingStar.java",
+    "matchedName": "ItemShiftingStar",
+    "exactName": true
+  },
+  "hellfirepvp.astralsorcery.common.lib.WorldGenerationAS": {
+    "resolvedTarget": "src/main/java/hellfirepvp/astralsorcery/common/world/WorldGenerationAS.java",
+    "matchedName": "WorldGenerationAS",
+    "exactName": true
+  }
+}

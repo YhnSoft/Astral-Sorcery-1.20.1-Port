@@ -1,0 +1,31 @@
+{
+  "workOrder": "WO-0001",
+  "acceptedAt": "2026-06-22T23:02:50.7375600-04:00",
+  "transformsApplied": [
+    "deltas#5-networking",
+    "toolchain-and-gates"
+  ],
+  "passingGateRun": [
+    "compile",
+    "checkstyle",
+    "spotbugs",
+    "gametest"
+  ],
+  "artifacts": [
+    {
+      "manifestId": "hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler",
+      "targetPath": "src/main/java/hellfirepvp/astralsorcery/common/starlight/WorldNetworkHandler.java",
+      "contentHash": "9F30A71BD0B9E31912829146E65B9641EC8F659D1819B7CFA48CF8ADA2AB7DA1"
+    },
+    {
+      "manifestId": "hellfirepvp.astralsorcery.common.starlight.IStarlightReceiver",
+      "targetPath": "src/main/java/hellfirepvp/astralsorcery/common/starlight/IStarlightReceiver.java",
+      "contentHash": "4AC179EC69BDE2C600383A94D60EB6AD713B4AA8660B33A3648EDEA56CF88572"
+    },
+    {
+      "manifestId": "hellfirepvp.astralsorcery.common.starlight.IStarlightSource",
+      "targetPath": "src/main/java/hellfirepvp/astralsorcery/common/starlight/IStarlightSource.java",
+      "contentHash": "DB37E7847CACA878861519177347B0B60A8C312FB2EDE909BAD66CA3C752ECCB"
+    }
+  ]
+}

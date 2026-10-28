@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[35,)"
+license="All rights reserved"
+
+[[mods]]
+modId="ashprobe"
+version="1.0"
+displayName="AS Harness Probe (1.16 reference)"
+description='''Dev-only harness that screenshots AstralSorcery's creative tabs on the 1.16.5 reference.'''
+
+[[dependencies.ashprobe]]
+    modId="forge"
+    mandatory=true
+    versionRange="[35,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.ashprobe]]
+    modId="astralsorcery"
+    mandatory=true
+    versionRange="[1.14,)"
+    ordering="AFTER"
+    side="CLIENT"

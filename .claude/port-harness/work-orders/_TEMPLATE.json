@@ -1,0 +1,21 @@
+{
+  "id": "WO-XXXX",
+  "title": "Short imperative description of the unit of work",
+  "phase": "phase1-registration",
+  "scope": [
+    "hellfirepvp.astralsorcery.common.SomeClass",
+    "res:assets/astralsorcery/models/block/some_block.json"
+  ],
+  "dependsOn": [],
+  "acceptanceGates": ["compile", "checkstyle", "spotbugs"],
+  "references": [
+    "deltas#2-registration-backbone",
+    "deltas#3-blocks-and-items"
+  ],
+  "definitionOfDone": "Every scope artifact ported to 1.20.1 idioms, behavior preserved vs the Reference Source, and all acceptanceGates green.",
+  "attempts": 0,
+  "maxAttempts": 3,
+  "status": "pending",
+  "history": [],
+  "justification": null
+}
