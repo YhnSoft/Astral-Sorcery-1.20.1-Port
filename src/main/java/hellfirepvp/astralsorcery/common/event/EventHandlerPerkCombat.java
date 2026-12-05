@@ -4,6 +4,7 @@
 package hellfirepvp.astralsorcery.common.event;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktParticleEvent;
 import hellfirepvp.astralsorcery.common.capability.PlayerProgressHelper;
@@ -20,11 +21,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -66,15 +69,11 @@ public class EventHandlerPerkCombat {
 
         Set<ResourceLocation> allocated = progress.getAllocatedPerks();
 
-        // Apply flat attack damage bonus from perks
-        List<PerkAttributeModifier> modifiers = PerkAttributeHelper.collectModifiers(
-                player, allocated,
-                PerkAttributeTypesAS.ATTR_TYPE_ATTACK_DAMAGE.getKey());
-        if (!modifiers.isEmpty()) {
-            // The vanilla attribute system handles the base attack damage modifier,
-            // but ADDED_MULTIPLY and STACKING_MULTIPLY layers may apply here
-            double modified = PerkAttributeHelper.applyModifiers(baseDamage, modifiers);
-            baseDamage = (float) modified;
+        // Melee attack modifiers are already present on the vanilla player
+        // attribute. Projectile damage has its own original perk attribute.
+        if (event.getSource().getDirectEntity() instanceof Projectile) {
+            baseDamage = (float) PerkAttributeHelper.computeValue(player, allocated,
+                    PerkAttributeTypesAS.ATTR_TYPE_PROJECTILE_DAMAGE.getKey(), baseDamage);
         }
 
         // KeyDiscidia: full-health bonus damage (25% extra at full HP)
@@ -118,6 +117,17 @@ public class EventHandlerPerkCombat {
 
         float damage = event.getAmount();
 
+        List<PerkAttributeModifier> dodgeMods = PerkAttributeHelper.collectModifiers(
+                player, progress.getAllocatedPerks(), PerkAttributeTypesAS.ATTR_TYPE_DODGE.getKey());
+        if (!dodgeMods.isEmpty()) {
+            double chance = PerkAttributeHelper.applyModifiers(0.0, dodgeMods) / 100.0;
+            if (player.getRandom().nextDouble() < Math.min(0.75, Math.max(0, chance))
+                    && AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, 80, false)) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+
         // Pelotrio revive: prevent death if the perk is allocated and off cooldown
         if (player.getHealth() - damage <= 0) {
             ResourceLocation pelotrioKey = AstralSorcery.key("key_pelotrio");
@@ -138,9 +148,9 @@ public class EventHandlerPerkCombat {
                     player, progress.getAllocatedPerks(),
                     PerkAttributeTypesAS.ATTR_TYPE_ALL_ELEMENTAL_RESIST.getKey());
             if (!resistMods.isEmpty()) {
-                double resistance = PerkAttributeHelper.applyModifiers(0.0, resistMods);
+                double resistance = PerkAttributeHelper.applyModifiers(1.0, resistMods) - 1.0;
                 // Resistance is a flat reduction percentage, capped at 80%
-                float reduction = (float) Math.min(resistance, 0.80);
+                float reduction = (float) Math.min(Math.max(resistance, 0.0), 0.60);
                 damage *= (1.0f - reduction);
             }
         }
@@ -185,7 +195,7 @@ public class EventHandlerPerkCombat {
                 player, progress.getAllocatedPerks(),
                 PerkAttributeTypesAS.ATTR_TYPE_LIFE_STEAL.getKey());
         if (!stealMods.isEmpty()) {
-            double stealPercent = PerkAttributeHelper.applyModifiers(0.0, stealMods);
+            double stealPercent = PerkAttributeHelper.applyModifiers(0.0, stealMods) / 100.0;
             if (stealPercent > 0) {
                 float healAmount = (float) (event.getAmount() * Math.min(stealPercent, 0.5));
                 if (healAmount > 0.1f) {
@@ -210,8 +220,13 @@ public class EventHandlerPerkCombat {
             return;
         }
 
-        // Perk effect amplifier could boost healing here
-        // For now, leave as a hook for future constellation effects
+        List<PerkAttributeModifier> recovery = PerkAttributeHelper.collectModifiers(
+                player, progress.getAllocatedPerks(),
+                PerkAttributeTypesAS.ATTR_TYPE_LIFE_RECOVERY.getKey());
+        if (!recovery.isEmpty()) {
+            event.setAmount((float) Math.max(0.0,
+                    PerkAttributeHelper.applyModifiers(event.getAmount(), recovery)));
+        }
     }
 
     // ========================================================================
@@ -223,7 +238,7 @@ public class EventHandlerPerkCombat {
                 player, progress.getAllocatedPerks(),
                 PerkAttributeTypesAS.ATTR_TYPE_CRIT_CHANCE.getKey());
         if (mods.isEmpty()) return 0;
-        return (float) Math.min(PerkAttributeHelper.applyModifiers(0.0, mods), 1.0);
+        return (float) Math.min(PerkAttributeHelper.applyModifiers(0.0, mods) / 100.0, 0.75);
     }
 
     private float getCritMultiplier(@Nonnull Player player, @Nonnull PlayerProgress progress) {

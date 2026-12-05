@@ -1,37 +1,73 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 300,
-  "starlight_required": 3840,
+  "craft_duration": 420,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:constellation_paper",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:snowball"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "minecraft:snowball"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:snowball"},
-    {},
-    {"item": "minecraft:black_dye"},
-    {},
-    {},
-    {},
-    {"item": "minecraft:snowball"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:ice"
+    },
+    {
+      "tag": "forge:gems/quartz"
+    },
+    {
+      "tag": "forge:feathers"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base",
+  "options": {
+    "constellation": "astralsorcery:gelu"
+  }
 }

@@ -25,6 +25,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -78,6 +80,15 @@ public class BlockInfuser extends BlockEntityBlock implements LiquidStarlightOwn
         TileInventory inventory = infuser.getInventory();
         ItemStack stored = inventory.getStackInSlot(0);
         ItemStack heldItem = player.getItemInHand(hand);
+
+        if (FluidUtil.getFluidHandler(heldItem).isPresent()) {
+            var fluidHandler = infuser.getCapability(ForgeCapabilities.FLUID_HANDLER).resolve();
+            if (fluidHandler.isPresent() && FluidUtil.interactWithFluidHandler(player, hand, fluidHandler.get())) {
+                infuser.markForUpdate();
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.PASS;
+        }
 
         if (!heldItem.isEmpty()) {
             // Eject current input first if occupied

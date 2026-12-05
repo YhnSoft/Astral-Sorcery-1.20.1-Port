@@ -1,6 +1,7 @@
 package hellfirepvp.astralsorcery.common.item.wand;
 
 import hellfirepvp.astralsorcery.common.auxiliary.link.IItemLinkingTool;
+import hellfirepvp.astralsorcery.common.tile.BlockEntityInfuser;
 import hellfirepvp.astralsorcery.common.auxiliary.link.LinkHandler;
 import hellfirepvp.astralsorcery.common.block.tile.BlockAltar;
 import hellfirepvp.astralsorcery.common.block.tile.BlockCollectorCrystal;
@@ -81,24 +82,10 @@ public class ItemWand extends ItemAS implements IItemLinkingTool {
         Player player = ctx.getPlayer();
         if (player == null) return InteractionResult.FAIL;
 
-        // Linking takes priority: if the clicked block is a LinkableTileEntity,
-        // LinkHandler manages the two-click link sequence directly.
         BlockHitResult hit = new BlockHitResult(
                 ctx.getClickLocation(), ctx.getClickedFace(), ctx.getClickedPos(), false);
-        InteractionResult linkResult = LinkHandler.handleInteraction(
-                level, player, ctx.getHand(), ctx.getItemInHand(), hit);
-        if (linkResult.consumesAction()) {
-            return linkResult;
-        }
-
-        // Discovery Altar conversion: scan for a nearby collector crystal and, if
-        // found, replace the crafting table with a Discovery Altar.
-        BlockPos pos = ctx.getClickedPos();
-        if (level.getBlockState(pos).is(Blocks.CRAFTING_TABLE)) {
-            return tryConvertToAltar(level, player, pos);
-        }
-
-        return InteractionResult.FAIL;
+        InteractionResult result = doInteract(level, player, ctx.getHand(), ctx.getItemInHand(), hit);
+        return result == InteractionResult.PASS ? InteractionResult.FAIL : result;
     }
 
     /**
@@ -165,12 +152,15 @@ public class ItemWand extends ItemAS implements IItemLinkingTool {
                                         @Nonnull InteractionHand hand,
                                         @Nonnull ItemStack stack,
                                         @Nonnull BlockHitResult hit) {
+        BlockPos pos = hit.getBlockPos();
+        if (level.getBlockEntity(pos) instanceof BlockEntityInfuser infuser) {
+            return infuser.startPoolInfusion(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
         // Try linking first
         InteractionResult linkResult = LinkHandler.handleInteraction(level, player, hand, stack, hit);
         if (linkResult.consumesAction()) return linkResult;
 
         // Try shrine conversion
-        BlockPos pos = hit.getBlockPos();
         if (level.getBlockState(pos).is(Blocks.CRAFTING_TABLE)) {
             return tryConvertToAltar(level, player, pos);
         }

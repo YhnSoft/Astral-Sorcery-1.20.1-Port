@@ -7,6 +7,7 @@
  ******************************************************************************/
 package hellfirepvp.astralsorcery.common.starlight;
 
+import hellfirepvp.astralsorcery.common.auxiliary.TransmutationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -138,7 +139,7 @@ public final class StarlightNetworkHelper {
         }
 
         WorldNetworkHandler handler = WorldNetworkHandler.getOrCreate(serverLevel);
-        return handler.addLink(from, to);
+        return handler.addLink(from, to, TransmutationHelper.canTransmute(serverLevel, to));
     }
 
     /**

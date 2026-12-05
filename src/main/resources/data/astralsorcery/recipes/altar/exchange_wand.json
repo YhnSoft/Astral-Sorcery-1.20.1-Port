@@ -1,7 +1,7 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
-  "craft_duration": 300,
+  "craft_duration": 200,
   "starlight_required": 1200,
   "output": {
     "item": "astralsorcery:exchange_wand",
@@ -9,17 +9,29 @@
   },
   "inputs": [
     {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:gems/diamond"
+    },
+    {
+      "tag": "forge:gems/diamond"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
     {},
     {},
     {},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:diamond"},
     {},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "minecraft:diamond"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:marble_runed"}
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {}
   ]
 }

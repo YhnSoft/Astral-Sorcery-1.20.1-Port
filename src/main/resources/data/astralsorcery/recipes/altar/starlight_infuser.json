@@ -1,25 +1,73 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 800,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 1200,
+  "inputs": [
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "type": "astralsorcery:fluid_ingredient",
+      "fluid": [
+        {
+          "fluid": "astralsorcery:liquid_starlight",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    }
+  ],
   "output": {
     "item": "astralsorcery:infuser",
     "count": 1
-  },
-  "inputs": [
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:rock_crystal"}
-  ]
+  }
 }

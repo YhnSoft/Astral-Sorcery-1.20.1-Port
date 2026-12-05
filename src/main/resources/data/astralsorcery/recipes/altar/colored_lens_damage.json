@@ -1,22 +1,50 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_damage",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:iron_sword"},
+    {
+      "tag": "forge:gems/diamond"
+    },
     {},
-    {"item": "minecraft:flint"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:flint"},
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "item": "minecraft:flint"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "minecraft:flint"
+    },
     {},
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {},
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
     {},
     {},

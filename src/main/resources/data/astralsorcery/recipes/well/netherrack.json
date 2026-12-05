@@ -7,6 +7,7 @@
     "fluid": "minecraft:lava",
     "amount": 1
   },
-  "productionMultiplier": 0.3,
-  "color": 12533248
+  "productionMultiplier": 0.5,
+  "color": -51956,
+  "shatterMultiplier": 10.0
 }

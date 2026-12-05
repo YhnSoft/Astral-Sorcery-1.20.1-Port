@@ -1,9 +1,31 @@
 # Astral Sorcery Port — Master TODO
-*Last updated: 2026-07-17*
+*Last updated: 2026-12-05*
+
+## 1.16.5 reference comparison
+
+The comparison uses the bundled Astral Sorcery 1.14.1 JAR for Minecraft 1.16.5 and the 1.16 source at commit `3599b4819dba3553896f87c0505ccd84bafb0550`. The reference JAR SHA-256 is `6b72f8ba1610ba0129ee70b360afa590b8ff685fb61b42140cea6eca9ef6130a`.
+
+| System | Alignment and remaining differences |
+|---|---|
+| Transmutation | All ten reference conversions are available. The linking tool can target transmutable blocks, including ore variants from the iron tag. The Forge regression test exercises deepslate iron ore turning into starmetal ore via a collector link. |
+| Liquid interaction | The six reference recipes use their original fluid amounts, weights, consumption probabilities, and outputs. The Forge regression test verifies the two-chalice water and starlight reaction, including consumption. |
+| Infusion | The 26 reference recipes match the original ingredients, outputs, durations, and pool consumption rules. The designed multiblock and its liquid pool work with the resonating wand, alongside the port's legacy basin. Forge tests verify resuming basin crafting from NBT and crafting a crystal tool with its original data in the pool. Chalice acceleration and every individual recipe still need a playthrough. |
+| Lightwell | The eleven reference catalysts have their original fluids, production coefficients, catalyst multipliers, and colors. The Forge port retains its configurable base production rate. |
+| Starlight and gateways | The client receives directed beam segments through relays and prisms. A Forge client smoke test showed the collector-to-Lightwell beam in a test world. The original gateway pattern validates, and Forge tests cover rejecting an incomplete destination without paying and reaching a completed destination in the same dimension. Cross-dimension travel still needs a gameplay check. |
+| Equipment and the resonator | Mantles use the shipped armor texture. The generic Mantle of Stars item stores its attuned weak constellation and resolves its effect. The original 25-slot trait altar recipe and four relay ingredients are registered. The creative tab includes unattuned and weak-constellation mantle variants. An in-game craft with relays still needs verification. The Domic Resonator can select a tree beacon or ritual pedestal and preview its operating area. |
+| Perk tree | The shipped original graph now loads all 417 nodes and 500 edges with its positions, names, modifiers, requirements, and enchantment nodes. Old 157-node save allocations are refunded while experience and the attuned root are retained. Original modifier consumers now cover vanilla stats, projectile damage and speed, dodge charge, healing, resistances, thorns, cooldowns, enchantment strength, perk XP, bleed, rampage, and lightning chains. Mining-size, swim speed, potion duration, ranged thorns and every legacy key effect still need parity review; the four focus constellation converters also remain unimplemented. |
+| Altars, rituals and progression | Altar crafting requires the original multiblock for the current tier and the full recipe starlight threshold. Discovery needs no structure, and higher tiers speed up lower-tier recipes. Higher-tier menus now expose all 13/21/25 recipe slots. Relay ingredient recipes require distinct nearby relays and consume each relay item on completion. Observatory discovery, ritual routing and effects, advancement equivalence, and a survival playthrough remain to be checked against the reference. |
+| Altar recipe parity | All 117 reference altar recipe names have a port counterpart, including seven renamed paths. The 35 directly mappable Discovery recipes and the reference higher-tier patterns, durations, starlight, fluid/crystal ingredients, and relay inputs were synced. Special subclasses are now retained across recipe network serialization; tests cover constellation paper, fluid input, and Mantle NBT. Remaining custom recipe subclass output behavior and in-game crafting need verification. |
+| World generation and resources | The 1.20.1 structure templates and biome generation use the newer APIs. Placement, shrine loot, and exact model and appearance parity still need review. All 429 original texture paths are present, with 342 textures and all 40 sound files matching byte for byte. |
+| Localization and tags | English, Simplified Chinese, and Russian cover the same 1,120 keys. The packaged resource set includes the generated marble, crystal, aquamarine, and beacon payment tags. |
+| Astral Tome structures | All ten structure pages use the port's live multiblock patterns. A Forge client smoke test opened every page, and screenshots confirmed the structures render. The view includes rotation, a size readout, and layer selection. Structure parity for the observatory, attunement altar, and other structures is tracked separately from page rendering. |
+| Integrations and tooling | JEI categories need visual and query testing. Curios runtime, Botania and CraftTweaker integrations, and the disabled recipe, model, and loot datagen providers remain incomplete. |
 
 ---
 
 ## Verification Log
+
+**2026-12-05** — Imported the original 417-node/500-edge perk graph and synced 74 higher-tier and upgrade altar recipe paths (seven reference names use port aliases). Higher altar menus expose 13/21/25 slots. Added old-tree save migration and runtime consumers for the original perk attributes. The server loaded the graph and recipe set without parsing errors; all 37 required Forge GameTests passed. Full `gradlew build` passed JUnit, Checkstyle, SpotBugs, and reobfuscation.
 
 **2026-07-17** — Full autonomous gate ladder re-run green on the current working tree
 (which carries the uncommitted `LinkHandler` link-diagnostic log + the expanded
@@ -78,9 +100,8 @@ Bugs discovered through `runClient` testing. Fix before calling any system "done
 Systems where the block entity logic is intentionally delegated to a handler or entity, but the full path has not been tested end-to-end.
 
 ### 3.1 Prism — Beam Splitting
-- `BlockEntityPrism` stores efficiency and participates in the starlight network, but multi-target beam distribution is handled by `WorldNetworkHandler`
-- **Verify:** Place prism with lens, confirm beam splits and hits multiple targets with correct efficiency penalty
-- **Files:** `common/tile/BlockEntityPrism.java`, `common/starlight/WorldNetworkHandler.java`
+- **Server verified 2026-12-04:** `testPrismLinksAndSplitsStarlight` uses the linking tool to connect a collector through a lens and prism to two gateways. It checks directional links, equal delivery after distance and transmission losses, immediate efficiency changes when swapping crystals, and removal of one or all outgoing links.
+- **Still to verify in the client:** Beam appearance at the prism and colored lens effects on both branches.
 
 ### 3.2 Observatory — Constellation Recording
 - `BlockEntityObservatory` manages `EntityObservatoryHelper` lifecycle; actual sky scanning and constellation-position recording lives in the entity
@@ -93,13 +114,13 @@ Systems where the block entity logic is intentionally delegated to a handler or 
 - **Files:** `common/tile/BlockEntityTelescope.java`, `client/screen/ScreenTelescope.java`
 
 ### 3.4 Gateway — Teleportation
-- `BlockEntityGateway` validates multiblock structure; actual teleportation logic lives in `PktGatewayTeleport` + `GatewayHandler`
-- **Verify:** Two gateways placed and linked, player teleports between them, starlight consumed
+- **Server verified 2026-12-04:** The reference 7×7 gateway accepts its original pattern, charges only after destination validation, and teleports to a complete gateway in the same dimension.
+- **Verify:** Cross-dimension travel and gateway effects in a real client.
 - **Files:** `common/tile/BlockEntityGateway.java`, `common/network/play/client/PktGatewayTeleport.java`, `common/data/world/GatewayHandler.java`
 
 ### 3.5 Chalice — Liquid Interaction Recipes
-- `BlockEntityChalice` handles fluid draw and balancing; liquid interaction recipe triggering (item dropped in chalice) needs end-to-end test
-- **Verify:** Drop a valid item into liquid starlight chalice, recipe triggers, output appears
+- **Server verified 2026-12-04:** Two chalices containing 10 mB each of water and liquid starlight make ice and consume both inputs.
+- **Verify:** Passive fluid transfer, balancing, and the other weighted reactions during a playthrough.
 - **Files:** `common/tile/BlockEntityChalice.java`
 
 ### 3.6 AltarRecipeTypeHandler
@@ -231,7 +252,7 @@ Things that look incomplete but are intentional.
 | Item | Decision |
 |---|---|
 | Crystal BESR body color not tinted to constellation | Body color changes would require geometry modification of `CrystalModelRenderer`. Glow ring and starlight beam ARE constellation-colored. Accepted as-is. |
-| `ItemResonator` AREA_SIZE mode is a no-op | The "Area of Influence" visualization interface was not ported from 1.16. Documented with comment. |
+| `ItemResonator` AREA_SIZE mode shows a wireframe | The selected tree beacon or ritual pedestal displays its operating bounds. The 1.16 animated effect remains a visual parity item. |
 | `BlockEntityCelestialCrystals` reverts star metal to iron ore | Original 1.16 target was configurable. 1.20 port hardcodes iron ore for simplicity. Documented. |
 | `CollisionManager.register()` has no callers | Shell is load-bearing (referenced by `CollisionHelper`). Kept as placeholder for a future system. |
 
@@ -245,3 +266,14 @@ Things that look incomplete but are intentional.
 4. **Close partial systems** (Section 3) — Prism beam splitting, Observatory recording, Gateway teleport
 5. **JEI integration** (Section 7) — visual verification
 6. **Datagen providers** (Section 5) — last, after everything else is stable
+
+**2026-12-05** — Restored tier structure and starlight requirements for altar crafting, corrected the starlight cost to the recipe's specified total, and added the reference structures to the Astral Tome pages. Forge GameTests passed (35 required, 35 passed; JUnit 522 passed). A Forge client harness opened and captured all 10 structure pages. The final reobfuscated build passed.
+
+
+**2026-12-05** — Added the generic Mantle of Stars item, saved weak-constellation attunement on its item stack, and route its equipped effect through the attuned constellation. Java compilation and reobfuscated JAR build succeeded with tests excluded. Trait altar crafting and runtime mantle behavior remain unverified.
+
+**2026-12-05** — Added relay ingredient serialization and matching to altar recipes, plus the original Mantle of Stars pattern and material tags. Existing Forge GameTests passed (35 required). The reobfuscated JAR, Checkstyle, and SpotBugs built successfully after the mantle event handler used the item stack for constellation lookup. A complete survival craft remains unverified.
+
+**2026-12-05** — Added weak-constellation mantle variants to the creative tab and matched the reference lightwell and crystal pickaxe recipes. Reobfuscated build, Checkstyle, and SpotBugs passed. The resource-load GameTest server passed all 35 required tests.
+
+**2026-12-05** — Compared all reference Discovery altar recipes by output. Aligned 32 differing recipes that map directly to the port's 3×3 grid. The reobfuscated build and static checks passed; server resource loading was checked separately.

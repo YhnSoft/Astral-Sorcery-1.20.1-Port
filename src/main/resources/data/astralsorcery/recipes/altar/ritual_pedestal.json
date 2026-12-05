@@ -1,33 +1,61 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "constellation",
-  "craft_duration": 400,
-  "starlight_required": 2800,
+  "altar_type": "attunement",
+  "craft_duration": 200,
+  "starlight_required": 1400,
   "output": {
     "item": "astralsorcery:ritual_pedestal",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {},
-    {},
-    {},
-    {},
-    {},
-    {},
-    {},
-    {}
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "type": "astralsorcery:fluid_ingredient",
+      "fluid": [
+        {
+          "fluid": "astralsorcery:liquid_starlight",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    }
   ]
 }

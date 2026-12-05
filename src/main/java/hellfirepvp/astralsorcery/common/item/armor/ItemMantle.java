@@ -5,6 +5,8 @@ package hellfirepvp.astralsorcery.common.item.armor;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffectRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,9 +43,15 @@ import javax.annotation.Nullable;
 public class ItemMantle extends ArmorItem {
 
     @Nonnull
+    private static final String CONSTELLATION_TAG = "astralsorcery:mantle_constellation";
+    @Nullable
     private final ResourceLocation constellation;
 
-    public ItemMantle(@Nonnull ResourceLocation constellation) {
+    public ItemMantle() {
+        this(null);
+    }
+
+    public ItemMantle(@Nullable ResourceLocation constellation) {
         super(MantleArmorMaterial.INSTANCE, Type.CHESTPLATE,
                 new Properties().stacksTo(1).durability(528));
         this.constellation = constellation;
@@ -51,9 +60,32 @@ public class ItemMantle extends ArmorItem {
     /**
      * Returns the constellation this mantle is attuned to.
      */
-    @Nonnull
+    @Nullable
     public ResourceLocation getConstellation() {
         return constellation;
+    }
+
+    @Nullable
+    public IConstellation getConstellation(@Nonnull ItemStack stack) {
+        ResourceLocation id = constellation;
+        if (id == null && stack.hasTag() && stack.getTag().contains(CONSTELLATION_TAG)) {
+            id = ResourceLocation.tryParse(stack.getTag().getString(CONSTELLATION_TAG));
+        }
+        return id == null ? null : ConstellationRegistry.getConstellation(id);
+    }
+
+    public boolean setConstellation(@Nonnull ItemStack stack, @Nullable IWeakConstellation value) {
+        if (constellation != null || stack.isEmpty()) {
+            return false;
+        }
+        if (value == null) {
+            if (stack.hasTag()) {
+                stack.getTag().remove(CONSTELLATION_TAG);
+            }
+        } else {
+            stack.getOrCreateTag().putString(CONSTELLATION_TAG, value.getRegistryName().toString());
+        }
+        return true;
     }
 
     /**
@@ -66,20 +98,29 @@ public class ItemMantle extends ArmorItem {
     public static <T extends MantleEffect> T getEffect(
             @Nullable net.minecraft.world.entity.LivingEntity entity,
             @Nullable IWeakConstellation constellation) {
-        if (entity == null || constellation == null) return null;
+        if (entity == null) return null;
         net.minecraft.world.item.ItemStack chest =
                 entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
         if (chest.isEmpty() || !(chest.getItem() instanceof ItemMantle mantle)) return null;
-        if (!mantle.constellation.equals(constellation.getRegistryName())) return null;
-        return (T) MantleEffectRegistry.getEffect(constellation);
+        IConstellation attunement = mantle.getConstellation(chest);
+        if (!(attunement instanceof IWeakConstellation weak)) return null;
+        if (constellation != null && !weak.getRegistryName().equals(constellation.getRegistryName())) return null;
+        return (T) MantleEffectRegistry.getEffect(weak);
+    }
+
+    @Override
+    public Component getName(@Nonnull ItemStack stack) {
+        IConstellation attunement = getConstellation(stack);
+        return attunement == null
+                ? super.getName(stack)
+                : Component.translatable(getDescriptionId(stack)).append(" ").append(attunement.getConstellationName());
     }
 
     @Nullable
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity,
                                    EquipmentSlot slot, @Nullable String type) {
-        return AstralSorcery.MODID + ":textures/models/armor/mantle_" +
-                constellation.getPath() + ".png";
+        return AstralSorcery.MODID + ":textures/model/armor/mantle.png";
     }
 
     /**

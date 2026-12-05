@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.network.play.server.PktSyncConstellation
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncPerkData;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncStarlightCharge;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncStarlightNetwork;
+import hellfirepvp.astralsorcery.common.starlight.transmission.TransmissionLink;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -503,20 +504,20 @@ class PacketRoundtripTest {
     @Test
     void testPktSyncStarlightNetworkRoundtrip() {
         BlockPos source = new BlockPos(100, 64, -200);
-        List<BlockPos> targets = new ArrayList<>();
-        targets.add(new BlockPos(105, 64, -200));
-        targets.add(new BlockPos(110, 64, -200));
-        targets.add(new BlockPos(100, 64, -205));
+        BlockPos prism = new BlockPos(105, 64, -200);
+        List<TransmissionLink> links = List.of(
+                new TransmissionLink(source, prism),
+                new TransmissionLink(prism, new BlockPos(110, 64, -200)),
+                new TransmissionLink(prism, new BlockPos(100, 64, -205)));
 
-        PktSyncStarlightNetwork original = new PktSyncStarlightNetwork(source, targets, 0.85);
+        PktSyncStarlightNetwork original = new PktSyncStarlightNetwork(source, links, 0.85);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         PktSyncStarlightNetwork.encode(original, buf);
         PktSyncStarlightNetwork decoded = PktSyncStarlightNetwork.decode(buf);
 
         assertEquals(source, decoded.getSource());
-        assertEquals(3, decoded.getConnectedTargets().size());
-        assertEquals(targets, decoded.getConnectedTargets());
+        assertEquals(links, decoded.getLinks());
         assertEquals(0.85, decoded.getStarlight(), 0.001);
 
         buf.release();
@@ -532,30 +533,28 @@ class PacketRoundtripTest {
         PktSyncStarlightNetwork decoded = PktSyncStarlightNetwork.decode(buf);
 
         assertEquals(source, decoded.getSource());
-        assertTrue(decoded.getConnectedTargets().isEmpty());
+        assertTrue(decoded.getLinks().isEmpty());
         assertEquals(0.0, decoded.getStarlight(), 0.001);
 
         buf.release();
     }
 
     @Test
-    void testPktSyncStarlightNetworkManyTargets() {
+    void testPktSyncStarlightNetworkManyLinks() {
         BlockPos source = new BlockPos(500, 80, 500);
-        List<BlockPos> targets = new ArrayList<>();
+        List<TransmissionLink> links = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
-            targets.add(new BlockPos(500 + i * 5, 80, 500));
+            links.add(new TransmissionLink(source, new BlockPos(505 + i * 5, 80, 500)));
         }
 
         PktSyncStarlightNetwork original = new PktSyncStarlightNetwork(
-                source, targets, Double.MAX_VALUE);
+                source, links, Double.MAX_VALUE);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         PktSyncStarlightNetwork.encode(original, buf);
         PktSyncStarlightNetwork decoded = PktSyncStarlightNetwork.decode(buf);
 
-        assertEquals(20, decoded.getConnectedTargets().size());
-        assertEquals(targets.get(0), decoded.getConnectedTargets().get(0));
-        assertEquals(targets.get(19), decoded.getConnectedTargets().get(19));
+        assertEquals(links, decoded.getLinks());
         assertEquals(Double.MAX_VALUE, decoded.getStarlight(), 0.001);
 
         buf.release();

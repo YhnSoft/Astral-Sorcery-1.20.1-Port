@@ -8,5 +8,9 @@
     "count": 3
   },
   "fluidMbRequired": 150,
-  "craftDuration": 80
+  "craftDuration": 100,
+  "consumeMultiple": false,
+  "copyNBTToOutputs": false,
+  "poolConsumptionChance": 0.1,
+  "acceptChaliceInput": true
 }

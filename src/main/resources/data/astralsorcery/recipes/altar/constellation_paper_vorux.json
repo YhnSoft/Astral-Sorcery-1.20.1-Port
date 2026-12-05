@@ -1,37 +1,73 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 300,
-  "starlight_required": 3840,
+  "craft_duration": 420,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:constellation_paper",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:blaze_powder"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "minecraft:blaze_powder"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:blaze_powder"},
-    {},
-    {"item": "minecraft:black_dye"},
-    {},
-    {},
-    {},
-    {"item": "minecraft:blaze_powder"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "tag": "forge:gunpowder"
+    },
+    {
+      "item": "minecraft:nether_brick"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base",
+  "options": {
+    "constellation": "astralsorcery:vorux"
+  }
 }

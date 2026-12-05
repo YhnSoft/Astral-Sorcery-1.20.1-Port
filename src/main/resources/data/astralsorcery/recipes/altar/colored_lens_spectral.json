@@ -1,21 +1,47 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_spectral",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:ender_pearl"},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
     {},
-    {"item": "minecraft:ender_eye"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:ender_eye"},
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {},
+    {},
     {},
     {},
     {},

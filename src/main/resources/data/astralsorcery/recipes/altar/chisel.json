@@ -9,17 +9,29 @@
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {},
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
     {},
     {},
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "minecraft:gold_nugget"},
     {},
-    {"item": "astralsorcery:infused_wood_planks"},
-    {"item": "minecraft:gold_nugget"},
-    {},
-    {},
-    {},
+    {
+      "tag": "forge:nuggets/gold"
+    },
     {}
   ]
 }

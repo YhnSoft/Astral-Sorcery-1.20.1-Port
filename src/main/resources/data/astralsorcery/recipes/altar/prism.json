@@ -1,25 +1,76 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 800,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 1600,
   "output": {
     "item": "astralsorcery:prism",
     "count": 1
   },
   "inputs": [
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
     {},
-    {"item": "astralsorcery:glass_lens"},
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:marble_runed"},
-    {},
-    {},
-    {},
-    {}
-  ]
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:infused_wood_engraved"
+    },
+    {
+      "item": "astralsorcery:infused_wood_engraved"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_average"
 }

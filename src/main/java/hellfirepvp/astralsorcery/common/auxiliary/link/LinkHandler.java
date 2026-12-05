@@ -1,6 +1,10 @@
 package hellfirepvp.astralsorcery.common.auxiliary.link;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.auxiliary.TransmutationHelper;
+import hellfirepvp.astralsorcery.common.starlight.IStarlightReceiver;
+import hellfirepvp.astralsorcery.common.starlight.IStarlightSource;
+import hellfirepvp.astralsorcery.common.starlight.IStarlightTransmission;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -56,23 +61,19 @@ public class LinkHandler {
 
         BlockPos pos = hit.getBlockPos();
         BlockEntity be = level.getBlockEntity(pos);
-
-        if (!(be instanceof LinkableTileEntity linkable)) {
-            return InteractionResult.PASS;
-        }
-
         UUID playerId = player.getUUID();
-
-        // Sneak-click to unlink
-        if (player.isShiftKeyDown()) {
-            clearSession(playerId);
-            return InteractionResult.SUCCESS;
-        }
-
         LinkSession session = activeSessions.get(playerId);
 
         if (session == null) {
-            // First click — select source
+            if (!(be instanceof LinkableTileEntity linkable)) {
+                return InteractionResult.PASS;
+            }
+            if (player.isShiftKeyDown()) {
+                for (BlockPos linkedPos : List.copyOf(linkable.getLinkedPositions())) {
+                    linkable.tryUnlink(player, linkedPos);
+                }
+                return InteractionResult.SUCCESS;
+            }
             if (!linkable.onSelect(player)) {
                 return InteractionResult.FAIL;
             }
@@ -80,9 +81,12 @@ public class LinkHandler {
             return InteractionResult.SUCCESS;
         }
 
-        // Second click — attempt link
+        if (!player.isShiftKeyDown() && !(be instanceof LinkableTileEntity)
+                && !(be instanceof IStarlightReceiver) && !TransmutationHelper.canTransmute(level, pos)) {
+            return InteractionResult.PASS;
+        }
+        clearSession(playerId);
         if (!session.dimension().equals(level.dimension())) {
-            clearSession(playerId);
             return InteractionResult.FAIL;
         }
 
@@ -90,19 +94,27 @@ public class LinkHandler {
         BlockEntity sourceBe = level.getBlockEntity(sourcePos);
 
         if (!(sourceBe instanceof LinkableTileEntity sourceLinkable)) {
-            clearSession(playerId);
             return InteractionResult.FAIL;
         }
 
+        if (player.isShiftKeyDown()) {
+            return sourceLinkable.tryUnlink(player, pos) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        }
         if (sourcePos.equals(pos)) {
             // Clicking same block — deselect
-            clearSession(playerId);
             return InteractionResult.SUCCESS;
         }
 
-        // Attempt bidirectional link
         boolean sourceLinked = sourceLinkable.tryLinkBlock(player, pos);
-        boolean targetLinked = linkable.tryLinkBlock(player, sourcePos);
+        // The click order determines the direction of starlight flow.
+        boolean carriesStarlight = sourceBe instanceof IStarlightSource || sourceBe instanceof IStarlightTransmission;
+        boolean targetLinked = false;
+        if (!carriesStarlight && be instanceof LinkableTileEntity targetLinkable) {
+            targetLinked = targetLinkable.tryLinkBlock(player, sourcePos);
+            if (targetLinked) {
+                targetLinkable.onBlockLinkCreate(player, sourcePos);
+            }
+        }
 
         // Diagnostic logging for linking attempts
         AstralSorcery.log.debug("Link attempt: player={}, source={}, target={}, sourceLinked={}, targetLinked={}",
@@ -111,11 +123,6 @@ public class LinkHandler {
         if (sourceLinked) {
             sourceLinkable.onBlockLinkCreate(player, pos);
         }
-        if (targetLinked) {
-            linkable.onBlockLinkCreate(player, sourcePos);
-        }
-
-        clearSession(playerId);
         return (sourceLinked || targetLinked) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 

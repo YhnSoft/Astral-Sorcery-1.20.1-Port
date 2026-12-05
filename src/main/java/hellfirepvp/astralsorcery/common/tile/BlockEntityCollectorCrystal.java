@@ -26,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -275,11 +274,7 @@ public class BlockEntityCollectorCrystal extends BlockEntityTick
 
     @Override
     public boolean hasSkyAccess() {
-        Level level = getLevel();
-        if (level == null) return false;
-        BlockPos above = getBlockPos().above();
-        return level.canSeeSky(above)
-                && level.getBrightness(LightLayer.SKY, above) > 0;
+        return doesSeeSky(getBlockPos().above());
     }
 
     @Nonnull

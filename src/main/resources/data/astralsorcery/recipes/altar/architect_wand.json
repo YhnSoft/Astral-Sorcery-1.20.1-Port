@@ -1,7 +1,7 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
-  "craft_duration": 300,
+  "craft_duration": 200,
   "starlight_required": 1200,
   "output": {
     "item": "astralsorcery:architect_wand",
@@ -9,17 +9,31 @@
   },
   "inputs": [
     {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:dyes/purple"
+    },
+    {
+      "tag": "forge:dyes/purple"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
     {},
     {},
     {},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:purple_dye"},
     {},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "minecraft:purple_dye"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:marble_runed"}
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {}
   ]
 }

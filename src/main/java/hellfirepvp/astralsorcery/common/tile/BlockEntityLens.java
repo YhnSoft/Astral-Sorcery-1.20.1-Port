@@ -228,6 +228,9 @@ public class BlockEntityLens extends BlockEntityTick implements IStarlightTransm
     public void setHeldCrystal(@Nonnull ItemStack crystal) {
         this.heldCrystal = crystal.isEmpty() ? ItemStack.EMPTY : crystal.copy();
         recalculateEfficiency();
+        if (registeredInNetwork) {
+            StarlightNetworkHelper.registerTransmission(getLevel(), getBlockPos(), this);
+        }
         markForUpdate();
     }
 

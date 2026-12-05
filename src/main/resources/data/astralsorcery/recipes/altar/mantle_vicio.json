@@ -1,37 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 7700,
+  "craft_duration": 720,
+  "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_vicio",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:feathers"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "minecraft:feather"},
-    {"item": "minecraft:leather_chestplate"},
-    {"item": "minecraft:feather"},
-    {"item": "astralsorcery:resonating_gem"},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:feathers"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:vicio",
+  "relay_inputs": [
+    {
+      "tag": "forge:feathers"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "tag": "minecraft:fishes"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:vicio"
+  }
 }

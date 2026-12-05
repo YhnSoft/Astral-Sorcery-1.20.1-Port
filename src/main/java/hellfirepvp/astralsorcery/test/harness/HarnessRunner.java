@@ -10,6 +10,10 @@ import com.google.gson.JsonParser;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.client.effect.EffectHelper;
 import hellfirepvp.astralsorcery.client.effect.EffectManager;
+import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPages;
+import hellfirepvp.astralsorcery.common.data.journal.JournalPageStructure;
+import hellfirepvp.astralsorcery.common.data.research.ResearchNode;
+import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.CreativeTabsAS;
 import hellfirepvp.astralsorcery.common.starlight.ClientStarlightNetworkCache;
 import hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler;
@@ -49,7 +53,8 @@ import java.util.List;
  *
  * <p>Scenario JSON: a top-level array of {@code {"op": "...", "arg": "..."}} objects. Supported ops:
  * {@code wait <ticks>}, {@code command <server cmd, no slash>}, {@code screenshot <name>},
- * {@code open_creative}, {@code close_screen}, {@code dump_creative_tabs <name>}, {@code quit}.
+ * {@code open_creative}, {@code open_structure_page <research key>}, {@code close_screen},
+ * {@code dump_creative_tabs <name>}, {@code quit}.
  * A built-in default scenario (creative-tab triage) runs if the file is absent.</p>
  */
 public final class HarnessRunner {
@@ -135,6 +140,7 @@ public final class HarnessRunner {
                 log("opened creative inventory screen");
             }
             case "creative_tab" -> openCreativeOnTab(mc, step.arg());
+            case "open_structure_page" -> openStructurePage(mc, step.arg());
             case "close_screen" -> {
                 mc.setScreen(null);
                 log("closed screen");
@@ -148,6 +154,22 @@ public final class HarnessRunner {
             case "quit" -> finish(mc);
             default -> log("unknown op: " + step.op());
         }
+    }
+
+    private void openStructurePage(Minecraft mc, String researchKey) {
+        ResearchNode node = ResearchProgression.findNode(researchKey);
+        if (node == null) {
+            throw new IllegalArgumentException("Unknown research node " + researchKey);
+        }
+        var pages = node.getPages();
+        for (int i = 0; i < pages.size(); i++) {
+            if (pages.get(i) instanceof JournalPageStructure) {
+                mc.setScreen(new ScreenJournalPages(mc.screen, node, i));
+                log("opened structure page for " + researchKey);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Research node has no structure page: " + researchKey);
     }
 
     /**
@@ -289,7 +311,7 @@ public final class HarnessRunner {
         metric("CLIENT_CACHE_SOURCES", sources.size());
         sources.forEach((pos, data) ->
                 sb.append("  ").append(pos.toShortString())
-                        .append(" targets=").append(data.targets()).append('\n'));
+                        .append(" links=").append(data.links()).append('\n'));
         writeFile("network_" + pad(name) + ".txt", sb.toString());
         log("dumped network: server sources="
                 + (mc.getSingleplayerServer() == null ? "?" :

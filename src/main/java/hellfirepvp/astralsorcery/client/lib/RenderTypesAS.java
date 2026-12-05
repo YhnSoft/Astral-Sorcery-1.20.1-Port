@@ -444,6 +444,21 @@ public final class RenderTypesAS {
                     .setLightmapState(LIGHTMAP_DISABLED)
                     .createCompositeState(false));
 
+    /** Additive, depth-tested world-space geometry for soft collector rays. */
+    public static final RenderType EFFECT_LIGHTRAY_FAN = createType(
+            "effect_lightray_fan",
+            DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS,
+            256,
+            false, true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(Shaders.POSITION_COLOR)
+                    .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP_DISABLED)
+                    .createCompositeState(false));
+
     /**
      * World-space lines for debug/structure outlines.
      */

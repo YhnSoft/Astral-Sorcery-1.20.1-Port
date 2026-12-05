@@ -64,7 +64,7 @@ import java.util.function.Supplier;
  */
 public class PacketChannel {
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "3";
 
     /**
      * The mod's network channel. All custom packets are sent and received through this.

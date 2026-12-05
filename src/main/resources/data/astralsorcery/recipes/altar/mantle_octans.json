@@ -1,55 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 600,
+  "craft_duration": 720,
   "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_octans",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
-    {},
     {
-      "item": "astralsorcery:stardust"
+      "tag": "minecraft:fishes"
     },
     {},
-    {},
-    {},
     {
-      "item": "minecraft:cod"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "minecraft:fishes"
     },
     {
-      "item": "minecraft:cod"
+      "item": "astralsorcery:mantle"
     },
     {
-      "item": "minecraft:leather_chestplate"
-    },
-    {
-      "item": "minecraft:cod"
-    },
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "minecraft:fishes"
     },
     {},
-    {},
     {
-      "item": "minecraft:cod"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:stardust"
+      "tag": "minecraft:fishes"
     },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:octans",
+  "relay_inputs": [
+    {
+      "tag": "minecraft:fishes"
+    },
+    {
+      "item": "minecraft:fishing_rod"
+    },
+    {
+      "tag": "forge:dyes/blue"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:octans"
+  }
 }

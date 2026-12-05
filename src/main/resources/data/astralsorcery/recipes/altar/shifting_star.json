@@ -1,25 +1,53 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
-  "craft_duration": 400,
+  "craft_duration": 200,
   "starlight_required": 1600,
   "output": {
     "item": "astralsorcery:shifting_star",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "type": "astralsorcery:fluid_ingredient",
+      "fluid": [
+        {
+          "fluid": "astralsorcery:liquid_starlight",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:illumination_powder"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:illumination_powder"}
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    }
   ]
 }

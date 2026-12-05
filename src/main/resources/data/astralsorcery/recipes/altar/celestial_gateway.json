@@ -1,34 +1,51 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "constellation",
-  "craft_duration": 300,
-  "starlight_required": 3000,
+  "altar_type": "attunement",
+  "craft_duration": 200,
+  "starlight_required": 1400,
   "output": {
     "item": "astralsorcery:gateway",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
     {},
-    {"item": "minecraft:ender_pearl"},
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
     {},
-    {"item": "minecraft:ender_pearl"},
-    {},
-    {"item": "minecraft:ender_pearl"},
-    {},
-    {"item": "minecraft:ender_pearl"}
-  ],
-  "focus_constellation": "astralsorcery:vicio"
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    }
+  ]
 }

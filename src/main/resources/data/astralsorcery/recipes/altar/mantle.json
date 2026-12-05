@@ -1,0 +1,83 @@
+{
+  "type": "astralsorcery:altar",
+  "altar_type": "radiance",
+  "craft_duration": 600,
+  "starlight_required": 4800,
+  "output": {
+    "item": "astralsorcery:mantle",
+    "count": 1
+  },
+  "inputs": [
+    {},
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {},
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "minecraft:leather_chestplate"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {},
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {},
+    {},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {}
+  ],
+  "relay_inputs": [
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:feathers"
+    },
+    {
+      "tag": "forge:ender_pearls"
+    }
+  ]
+}

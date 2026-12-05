@@ -37,6 +37,7 @@ import hellfirepvp.astralsorcery.common.event.EventHandlerMantleTick;
 import hellfirepvp.astralsorcery.common.event.EventHandlerMining;
 import hellfirepvp.astralsorcery.common.event.EventHandlerPerkCombat;
 import hellfirepvp.astralsorcery.common.event.EventHandlerPerkEffects;
+import hellfirepvp.astralsorcery.common.event.EventHandlerReferencePerkModifiers;
 import hellfirepvp.astralsorcery.common.event.EventHandlerServerTick;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
@@ -155,6 +156,7 @@ public class CommonProxy {
 
         // Perk combat effects (damage, crit, life steal, elemental resist)
         forgeBus.register(new EventHandlerPerkCombat());
+        forgeBus.register(new EventHandlerReferencePerkModifiers());
 
         // Perk gameplay effects (knockback cancel, rampage, magnet drops, tree fell, etc.)
         forgeBus.register(new EventHandlerPerkEffects());

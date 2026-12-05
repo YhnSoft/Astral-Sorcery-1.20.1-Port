@@ -2,7 +2,6 @@ package hellfirepvp.astralsorcery.common.tile;
 
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInteraction;
 import hellfirepvp.astralsorcery.common.lib.BlockEntityTypesAS;
-import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktParticleEvent;
@@ -180,11 +179,8 @@ public class BlockEntityChalice extends BlockEntityTick {
                 for (int dz = -16; dz <= 16; dz++) {
                     if (dx == 0 && dy == 0 && dz == 0) continue;
                     mutable.set(thisPos.getX() + dx, thisPos.getY() + dy, thisPos.getZ() + dz);
-                    if (level.getBlockState(mutable).getBlock() == BlocksAS.CHALICE.get()) {
-                        BlockEntity be = level.getBlockEntity(mutable);
-                        if (be instanceof BlockEntityChalice other) {
-                            nearby.add(other);
-                        }
+                    if (level.isLoaded(mutable) && level.getBlockEntity(mutable) instanceof BlockEntityChalice other) {
+                        nearby.add(other);
                     }
                 }
             }
@@ -214,21 +210,17 @@ public class BlockEntityChalice extends BlockEntityTick {
 
             FluidStack rf1 = recipe.getInputFluid1();
             FluidStack rf2 = recipe.getInputFluid2();
-            int drainThis, drainOther;
-            if (rf1.getFluid() == thisFluid.getFluid()) {
-                drainThis = rf1.getAmount();
-                drainOther = rf2.getAmount();
-            } else {
-                drainThis = rf2.getAmount();
-                drainOther = rf1.getAmount();
+            boolean direct = thisFluid.isFluidEqual(rf1);
+            float chanceThis = direct ? recipe.getConsumeChance1() : recipe.getConsumeChance2();
+            float chanceOther = direct ? recipe.getConsumeChance2() : recipe.getConsumeChance1();
+            if (rng.nextFloat() < chanceThis) {
+                tank.drain(direct ? rf1.getAmount() : rf2.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+                markForUpdate();
             }
-
-            if (tank.getFluidAmount() < drainThis || other.tank.getFluidAmount() < drainOther) continue;
-
-            tank.drain(drainThis, IFluidHandler.FluidAction.EXECUTE);
-            other.tank.drain(drainOther, IFluidHandler.FluidAction.EXECUTE);
-            markForUpdate();
-            other.markForUpdate();
+            if (rng.nextFloat() < chanceOther) {
+                other.tank.drain(direct ? rf2.getAmount() : rf1.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+                other.markForUpdate();
+            }
 
             ItemStack output = recipe.getOutputItem();
             if (!output.isEmpty()) {

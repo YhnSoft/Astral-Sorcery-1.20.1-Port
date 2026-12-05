@@ -1,37 +1,76 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 5800,
+  "craft_duration": 600,
+  "starlight_required": 4800,
   "output": {
     "item": "astralsorcery:shifting_star_armara",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:shifting_star"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {"item": "minecraft:iron_ingot"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:shifting_star"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "minecraft:iron_ingot"},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
     {},
     {},
     {},
-    {}
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:armara",
+  "relay_inputs": [
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

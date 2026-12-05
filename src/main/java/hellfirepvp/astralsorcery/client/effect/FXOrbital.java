@@ -14,7 +14,6 @@ import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.joml.Matrix4f;
 
 import javax.annotation.Nonnull;
 
@@ -110,7 +109,6 @@ public class FXOrbital extends EntityVisualFX {
     public void renderEffect(@Nonnull PoseStack poseStack,
                               @Nonnull VertexConsumer buffer,
                               float partialTick) {
-        Matrix4f matrix = poseStack.last().pose();
         float x = (float) getInterpolatedX(partialTick);
         float y = (float) getInterpolatedY(partialTick);
         float z = (float) getInterpolatedZ(partialTick);
@@ -121,10 +119,6 @@ public class FXOrbital extends EntityVisualFX {
         float b = getColor().getBlue() / 255f;
         float a = getAlpha();
 
-        // Billboard quad facing camera
-        RenderingUtils.vertex(buffer, matrix, x - size, y - size, z, r, g, b, a, 0, 0);
-        RenderingUtils.vertex(buffer, matrix, x + size, y - size, z, r, g, b, a, 1, 0);
-        RenderingUtils.vertex(buffer, matrix, x + size, y + size, z, r, g, b, a, 1, 1);
-        RenderingUtils.vertex(buffer, matrix, x - size, y + size, z, r, g, b, a, 0, 1);
+        RenderingUtils.renderFacingQuad(buffer, poseStack, x, y, z, size, r, g, b, a);
     }
 }

@@ -7,6 +7,8 @@
  ******************************************************************************/
 package hellfirepvp.astralsorcery.client.event;
 
+import hellfirepvp.astralsorcery.client.effect.AreaOfInfluencePreview;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.client.effect.EffectManager;
 import hellfirepvp.astralsorcery.client.input.KeyBindingsAS;
@@ -73,6 +75,7 @@ public class ClientRenderEventHandler {
         MultiBufferSource.BufferSource bufferSource =
                 Minecraft.getInstance().renderBuffers().bufferSource();
         EffectManager.getInstance().render(poseStack, bufferSource, partialTick);
+        AreaOfInfluencePreview.render(event, bufferSource);
         bufferSource.endBatch();
     }
 
@@ -82,6 +85,7 @@ public class ClientRenderEventHandler {
 
         EffectManager.getInstance().clear();
         ClientStarlightNetworkCache.clear();
+        AreaOfInfluencePreview.clear();
     }
 
     /**

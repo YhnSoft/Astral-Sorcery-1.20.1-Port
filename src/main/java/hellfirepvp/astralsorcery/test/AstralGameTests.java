@@ -3,28 +3,68 @@
  ******************************************************************************/
 package hellfirepvp.astralsorcery.test;
 
+import com.mojang.authlib.GameProfile;
+import hellfirepvp.astralsorcery.common.auxiliary.link.LinkHandler;
+import hellfirepvp.astralsorcery.common.auxiliary.TransmutationHelper;
+import hellfirepvp.astralsorcery.common.block.tile.BlockAltar;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
+import hellfirepvp.astralsorcery.common.container.AltarSlotLayout;
+import hellfirepvp.astralsorcery.common.container.ContainerAltarAttunement;
+import hellfirepvp.astralsorcery.common.container.ContainerAltarConstellation;
+import hellfirepvp.astralsorcery.common.container.ContainerAltarRadiance;
+import hellfirepvp.astralsorcery.common.crafting.helper.ingredient.FluidIngredient;
+import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
+import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.ConstellationBaseNBTCopyRecipe;
+import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.ConstellationBaseItemRecipe;
+import hellfirepvp.astralsorcery.common.item.ItemConstellationPaper;
+import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
+import hellfirepvp.astralsorcery.common.crystal.CrystalProperties;
 import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
 import hellfirepvp.astralsorcery.common.item.block.ItemBlockCollectorCrystal;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+import hellfirepvp.astralsorcery.common.lib.FluidsAS;
+import hellfirepvp.astralsorcery.common.lib.GameRulesAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
+import hellfirepvp.astralsorcery.common.network.play.client.PktGatewayTeleport;
 import hellfirepvp.astralsorcery.common.starlight.StarlightDistributor;
 import hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler;
+import hellfirepvp.astralsorcery.common.starlight.transmission.TransmissionLink;
+import hellfirepvp.astralsorcery.common.tile.BlockEntityAltar;
+import hellfirepvp.astralsorcery.common.tile.BlockEntityChalice;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityCollectorCrystal;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityGateway;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityInfuser;
+import hellfirepvp.astralsorcery.common.tile.BlockEntityPrism;
 import hellfirepvp.astralsorcery.common.tile.BlockEntityWell;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.gametest.GameTestHolder;
 
 import javax.annotation.Nonnull;
@@ -33,6 +73,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Comprehensive Forge GameTest suite for Astral Sorcery 1.20.1.
@@ -78,6 +119,93 @@ public class AstralGameTests {
     /** Relative position at the centre of the working space (y=1, above the floor). */
     private static final BlockPos CENTER = new BlockPos(4, 1, 4);
 
+    @GameTest(template = PLATFORM)
+    public static void higherAltarMenusExposeEveryRecipeSlot(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer();
+        helper.setBlock(CENTER, BlocksAS.ALTAR.get().defaultBlockState()
+                .setValue(BlockAltar.ALTAR_TYPE, BlockAltar.AltarType.ATTUNEMENT));
+        BlockEntityAltar altar = (BlockEntityAltar) helper.getBlockEntity(CENTER);
+        var attunement = new ContainerAltarAttunement(0, player.getInventory(), altar);
+        helper.assertTrue(attunement.slots.size() == 13 + 36,
+                "Attunement menu must expose all 13 input slots");
+        helper.assertTrue(attunement.slots.get(9).x == 39
+                        && AltarSlotLayout.column(9) == 0,
+                "Attunement corner input must be reachable in the menu");
+
+        helper.setBlock(CENTER, BlocksAS.ALTAR.get().defaultBlockState()
+                .setValue(BlockAltar.ALTAR_TYPE, BlockAltar.AltarType.CONSTELLATION));
+        altar = (BlockEntityAltar) helper.getBlockEntity(CENTER);
+        var constellation = new ContainerAltarConstellation(0, player.getInventory(), altar);
+        helper.assertTrue(constellation.slots.size() == 21 + 36,
+                "Constellation menu must expose all 21 input slots");
+
+        helper.setBlock(CENTER, BlocksAS.ALTAR.get().defaultBlockState()
+                .setValue(BlockAltar.ALTAR_TYPE, BlockAltar.AltarType.RADIANCE));
+        altar = (BlockEntityAltar) helper.getBlockEntity(CENTER);
+        var radiance = new ContainerAltarRadiance(0, player.getInventory(), altar);
+        helper.assertTrue(radiance.slots.size() == 25 + 36,
+                "Radiance menu must expose all 25 input slots");
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void originalAltarRecipeClassesLoadAndProduceAttunedItems(GameTestHelper helper) {
+        var manager = helper.getLevel().getRecipeManager();
+        long altarRecipeCount = manager.getRecipes().stream()
+                .filter(recipe -> recipe.getId().getNamespace().equals("astralsorcery")
+                        && recipe.getId().getPath().startsWith("altar/"))
+                .count();
+        helper.assertTrue(altarRecipeCount >= 110,
+                "Server must load the full altar recipe set, loaded " + altarRecipeCount);
+        String[] upgradeNames = {"attunement", "constellation", "radiance"};
+        int[] upgradeDurations = {100, 200, 400};
+        double[] upgradeStarlight = {700, 1400, 3200};
+        for (int i = 0; i < upgradeNames.length; i++) {
+            var loaded = manager.byKey(new ResourceLocation("astralsorcery",
+                    "altar/altar_upgrade_" + upgradeNames[i]));
+            helper.assertTrue(loaded.isPresent() && loaded.get() instanceof SimpleAltarRecipe,
+                    "Original altar upgrade recipe must load: " + upgradeNames[i]);
+            SimpleAltarRecipe recipe = (SimpleAltarRecipe) loaded.get();
+            helper.assertTrue(recipe.getCraftDuration() == upgradeDurations[i]
+                            && recipe.getStarlightRequired() == upgradeStarlight[i],
+                    "Altar upgrade must retain original time and starlight: " + upgradeNames[i]);
+        }
+        var fluidRecipe = manager.byKey(new ResourceLocation("astralsorcery", "altar/ritual_pedestal"));
+        helper.assertTrue(fluidRecipe.isPresent() && fluidRecipe.get() instanceof SimpleAltarRecipe,
+                "The original fluid ingredient recipe must load");
+        SimpleAltarRecipe pedestal = (SimpleAltarRecipe) fluidRecipe.get();
+        helper.assertTrue(pedestal.getIngredients().stream().anyMatch(FluidIngredient.class::isInstance)
+                        && pedestal.getAltarType() == BlockAltar.AltarType.ATTUNEMENT,
+                "Ritual pedestal must keep its original tier and fluid input");
+
+        helper.setBlock(CENTER, BlocksAS.ALTAR.get());
+        BlockEntityAltar altar = (BlockEntityAltar) helper.getBlockEntity(CENTER);
+        var paperRecipe = manager.byKey(new ResourceLocation("astralsorcery", "altar/constellation_paper_aevitas"));
+        helper.assertTrue(paperRecipe.isPresent()
+                        && paperRecipe.get() instanceof ConstellationBaseItemRecipe,
+                "Constellation paper recipe must use its special output class");
+        ItemStack paper = ((SimpleAltarRecipe) paperRecipe.get()).getOutputs(altar).get(0);
+        helper.assertTrue(new ResourceLocation("astralsorcery", "aevitas")
+                        .equals(ItemConstellationPaper.getConstellation(paper)),
+                "Crafted constellation paper must retain its constellation");
+
+        var mantleRecipe = manager.byKey(new ResourceLocation("astralsorcery", "altar/mantle_vicio"));
+        helper.assertTrue(mantleRecipe.isPresent()
+                        && mantleRecipe.get() instanceof ConstellationBaseNBTCopyRecipe,
+                "Mantle attunement recipe must use its NBT copying output class");
+        ItemStack input = new ItemStack(ItemsAS.MANTLE.get());
+        input.getOrCreateTag().putString("test_marker", "preserved");
+        altar.getInventory().setStackInSlot(4, input);
+        ItemStack mantle = ((SimpleAltarRecipe) mantleRecipe.get()).getOutputs(altar).get(0);
+        helper.assertTrue(mantle.getTag() != null
+                        && "preserved".equals(mantle.getTag().getString("test_marker"))
+                        && mantle.getItem() instanceof ItemMantle item
+                        && item.getConstellation(mantle) != null
+                        && "vicio".equals(item.getConstellation(mantle).getRegistryName().getPath()),
+                "Crafted mantle must copy NBT and receive Vicio attunement");
+        helper.succeed();
+    }
+
     // ========================================================================
     // All 19 config fields — defaults valid and in range
     // ========================================================================
@@ -86,6 +214,53 @@ public class AstralGameTests {
      * Verifies every CommonConfig field loads with a non-null, in-range value.
      * Catches misconfigured defaults or broken config spec entries early.
      */
+    @GameTest(template = PLATFORM, timeoutTicks = 120)
+    public static void altarRequiresOriginalStructureAndRecipeStarlight(GameTestHelper helper) {
+        var pattern = StructuresAS.getAltarAttunement();
+        helper.assertTrue(StructuresAS.getAltarDiscovery().size() == 0
+                        && pattern.size() == 90
+                        && StructuresAS.getAltarConstellation().size() == 118
+                        && StructuresAS.getAltarRadiance().size() == 146,
+                "Altar patterns must contain the reference block counts");
+        pattern.getContents().forEach((pos, state) -> helper.setBlock(CENTER.offset(pos), state));
+        var altar = (BlockEntityAltar) helper.getBlockEntity(CENTER);
+        BlockPos floorOffset = new BlockPos(0, -1, 0);
+        BlockPos floor = CENTER.offset(floorOffset);
+        BlockState floorState = pattern.getContents().get(floorOffset);
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack ingredient = new ItemStack(slot == 4 ? Items.COAL : BlocksAS.MARBLE_RAW.get());
+            altar.getInventory().setStackInSlot(slot, ingredient);
+        }
+
+        altar.setStoredStarlight(99);
+        altar.startCrafting();
+        helper.assertTrue(!altar.isCrafting(), "99 starlight should not start the 100-starlight recipe");
+
+        helper.setBlock(floor, Blocks.STONE.defaultBlockState());
+        altar.setStoredStarlight(100);
+        altar.startCrafting();
+        helper.assertTrue(!altar.isCrafting(), "An attunement altar on the wrong marble cannot craft");
+
+        helper.setBlock(floor, floorState);
+        altar.startCrafting();
+        helper.assertTrue(altar.isCrafting(), "An assembled altar with 100 starlight should start crafting");
+
+        helper.setBlock(floor, Blocks.STONE.defaultBlockState());
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(!altar.isCrafting() && altar.getInventory().getStackInSlot(4).is(Items.COAL),
+                    "Breaking the altar during crafting should abort and preserve the ingredients");
+            helper.setBlock(floor, floorState);
+            altar.setStoredStarlight(100);
+            altar.startCrafting();
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertItemEntityPresent(BlocksAS.BLACK_MARBLE_RAW.get().asItem(), CENTER.above(), 2.0);
+            helper.assertTrue(altar.getInventory().getStackInSlot(4).isEmpty(),
+                    "A finished recipe should consume the ingredients exactly once");
+        });
+    }
+
     @GameTest(template = PLATFORM)
     public void testConfigDefaultsAllValid(GameTestHelper helper) {
         // Starlight network
@@ -254,6 +429,53 @@ public class AstralGameTests {
         });
     }
 
+    @GameTest(template = PLATFORM)
+    public void testOriginalGatewayPatternAndTeleport(GameTestHelper helper) {
+        StructuresAS.getGateway().getContents().forEach((pos, state) -> helper.setBlock(CENTER.offset(pos), state));
+        helper.assertBlockPresent(BlocksAS.BLACK_MARBLE_RAW.get(), CENTER.below());
+        helper.assertBlockPresent(BlocksAS.MARBLE_ENGRAVED.get(), CENTER.offset(-3, 0, -3));
+        BlockPos target = CENTER.offset(2, 0, 2);
+        helper.setBlock(target, BlocksAS.GATEWAY.get().defaultBlockState());
+        BlockPos[] pillars = {target.north(2), target.south(2), target.west(2), target.east(2)};
+        for (int index = 0; index < pillars.length - 1; index++) {
+            helper.setBlock(pillars[index], BlocksAS.MARBLE_RAW.get().defaultBlockState());
+        }
+
+        helper.runAfterDelay(4, () -> {
+            ServerLevel level = helper.getLevel();
+            GameRules.BooleanValue ignoreSky = level.getGameRules().getRule(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE);
+            boolean previousIgnoreSky = ignoreSky.get();
+            // Forge's login pipeline needs a real channel. A constructed play listener is enough to test movement.
+            ServerPlayer player = new ServerPlayer(level.getServer(), level,
+                    new GameProfile(UUID.randomUUID(), "gateway-test"));
+            player.connection = new ServerGamePacketListenerImpl(level.getServer(),
+                    new Connection(PacketFlow.SERVERBOUND), player);
+            BlockPos landing = helper.absolutePos(CENTER.above());
+            BlockPos targetWorld = helper.absolutePos(target);
+            player.setPos(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
+            BlockEntityGateway source = requireGateway(helper, CENTER);
+            source.receiveStarlight(100, null);
+            try {
+                ignoreSky.set(true, level.getServer());
+                helper.assertTrue(source.validateStructure(), "The original 7x7 gateway pattern must validate");
+                String dimension = level.dimension().location().toString();
+                PktGatewayTeleport.performTeleport(player, targetWorld, dimension);
+                helper.assertTrue(player.blockPosition().equals(landing), "An incomplete destination must reject travel");
+                assertNear(helper, "Starlight after rejection", source.getStarlightBuffer(), 100.0);
+
+                helper.setBlock(pillars[pillars.length - 1], BlocksAS.MARBLE_RAW.get().defaultBlockState());
+                PktGatewayTeleport.performTeleport(player, targetWorld, dimension);
+                helper.assertTrue(player.blockPosition().equals(targetWorld.above()),
+                        "Travel must land on the validated destination");
+                double cost = Math.sqrt(CENTER.distSqr(target)) * CommonConfig.CONFIG.gatewayCostPerBlock.get();
+                assertNear(helper, "Starlight after teleport", source.getStarlightBuffer(), 100.0 - cost);
+            } finally {
+                ignoreSky.set(previousIgnoreSky, level.getServer());
+            }
+            helper.succeed();
+        });
+    }
+
     // ========================================================================
     // System 5: Lightwell — tank capacity and receiver registration
     // ========================================================================
@@ -357,6 +579,123 @@ public class AstralGameTests {
                     "scaledFluidRequired must be stable across NBT write→read→write");
 
             helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLATFORM)
+    public void testInfuserResumesAndPaysExactFluidCost(GameTestHelper helper) {
+        helper.setBlock(CENTER, BlocksAS.INFUSER.get().defaultBlockState());
+        for (BlockPos support : BlockPos.betweenClosed(CENTER.offset(-1, 0, -1), CENTER.offset(1, 0, 1))) {
+            if (!support.equals(CENTER)) helper.setBlock(support, Blocks.STONE.defaultBlockState());
+        }
+        helper.runAfterDelay(2, () -> {
+            if (!(helper.getBlockEntity(CENTER) instanceof BlockEntityInfuser infuser)) {
+                helper.fail("The infuser must exist");
+                return;
+            }
+            Player player = helper.makeMockSurvivalPlayer();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemsAS.BUCKET_LIQUID_STARLIGHT.get()));
+            helper.useBlock(CENTER, player);
+            helper.assertTrue(player.getMainHandItem().is(Items.BUCKET) && infuser.getTank().getFluidAmount() == 1000,
+                    "Right-clicking with a starlight bucket must fill the basin and return an empty bucket");
+            int required = (int) Math.ceil(50 * CommonConfig.CONFIG.infusionCostMultiplier.get());
+            infuser.getTank().drain(1000, IFluidHandler.FluidAction.EXECUTE);
+            infuser.getTank().fill(new FluidStack(FluidsAS.LIQUID_STARLIGHT.get(), required),
+                    IFluidHandler.FluidAction.EXECUTE);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+            helper.useBlock(CENTER, player);
+
+            ServerLevel level = helper.getLevel();
+            GameRules.BooleanValue ignoreSky = level.getGameRules().getRule(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE);
+            boolean previousIgnoreSky = ignoreSky.get();
+            try {
+                ignoreSky.set(true, level.getServer());
+                for (int tick = 0; tick < 70 && infuser.getCraftingProgress() < 15; tick++) infuser.tick();
+                helper.assertTrue(infuser.getCraftingProgress() == 15 && infuser.getActiveRecipeId() != null,
+                        "The infuser must start the dirt recipe with exactly its listed cost");
+                infuser.load(infuser.saveWithoutMetadata());
+                int recipeDuration = infuser.getRecipeTick();
+                for (int tick = 0; tick < recipeDuration && infuser.getActiveRecipeId() != null; tick++) infuser.tick();
+            } finally {
+                ignoreSky.set(previousIgnoreSky, level.getServer());
+            }
+
+            helper.assertTrue(infuser.getInventory().getStackInSlot(0).is(Items.GRASS_BLOCK),
+                    "The infuser must resume and produce grass after reloading its active recipe");
+            int remaining = CommonConfig.CONFIG.infusionConsumesLiquid.get() ? 0 : required;
+            helper.assertTrue(infuser.getTank().getFluidAmount() == remaining,
+                    "The total charge across reload must equal the configured recipe cost");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLATFORM)
+    public void testWandStartsOriginalInfusionPool(GameTestHelper helper) {
+        BlockPos center = CENTER.above();
+        StructuresAS.getInfuser().getContents().forEach((pos, state) -> helper.setBlock(center.offset(pos), state));
+        List<BlockPos> pool = new ArrayList<>();
+        for (int i = -1; i <= 1; i++) {
+            pool.add(center.offset(i, -1, 2));
+            pool.add(center.offset(i, -1, -2));
+            pool.add(center.offset(2, -1, i));
+            pool.add(center.offset(-2, -1, i));
+        }
+        pool.forEach(pos -> helper.setBlock(pos, BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState()));
+
+        helper.runAfterDelay(2, () -> {
+            if (!(helper.getBlockEntity(center) instanceof BlockEntityInfuser infuser)) {
+                helper.fail("The infuser must exist in its original pattern");
+                return;
+            }
+            ItemStack crystalTool = new ItemStack(ItemsAS.CRYSTAL_PICKAXE.get());
+            crystalTool.getOrCreateTag().putInt("infusion_test_marker", 42);
+            infuser.getInventory().setStackInSlot(0, crystalTool);
+            Player player = helper.makeMockPlayer();
+            ServerLevel level = helper.getLevel();
+            GameRules.BooleanValue ignoreSky = level.getGameRules().getRule(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE);
+            boolean previousIgnoreSky = ignoreSky.get();
+            try {
+                ignoreSky.set(true, level.getServer());
+                BlockPos hitPos = helper.absolutePos(center);
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(hitPos), Direction.UP, hitPos, false);
+                ItemStack wand = new ItemStack(ItemsAS.WAND.get());
+                player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+                helper.assertTrue(ItemsAS.WAND.get().doInteract(level, player, InteractionHand.MAIN_HAND, wand, hit)
+                                .consumesAction(),
+                        "A full original pool must let the resonating wand start the recipe with an empty basin");
+                for (int tick = 0; tick < 200; tick++) infuser.tick();
+                ItemStack output = infuser.getInventory().getStackInSlot(0);
+                helper.assertTrue(output.is(ItemsAS.INFUSED_CRYSTAL_PICKAXE.get()) && output.hasTag()
+                                && output.getOrCreateTag().getInt("infusion_test_marker") == 42,
+                        "Pool infusion must produce the infused tool and keep its input data");
+                if (CommonConfig.CONFIG.infusionConsumesLiquid.get()) {
+                    pool.forEach(pos -> helper.assertBlockPresent(Blocks.AIR, pos));
+                }
+            } finally {
+                ignoreSky.set(previousIgnoreSky, level.getServer());
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = PLATFORM, timeoutTicks = 120)
+    public void testChalicesMakeIceWithOriginalAmounts(GameTestHelper helper) {
+        BlockPos near = CENTER.west();
+        BlockPos far = CENTER.east();
+        helper.setBlock(near, BlocksAS.CHALICE.get().defaultBlockState());
+        helper.setBlock(far, BlocksAS.CHALICE.get().defaultBlockState());
+        if (!(helper.getBlockEntity(near) instanceof BlockEntityChalice waterChalice)
+                || !(helper.getBlockEntity(far) instanceof BlockEntityChalice starlightChalice)) {
+            helper.fail("Both chalices must be placed");
+            return;
+        }
+        waterChalice.getTank().fill(new FluidStack(Fluids.WATER, 10), IFluidHandler.FluidAction.EXECUTE);
+        starlightChalice.getTank().fill(new FluidStack(FluidsAS.LIQUID_STARLIGHT.get(), 10),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.succeedWhen(() -> {
+            helper.assertItemEntityPresent(Items.ICE, CENTER.above(), 2.0);
+            helper.assertTrue(waterChalice.getFluidAmount() == 0 && starlightChalice.getFluidAmount() == 0,
+                    "The starlight and water interaction must consume 10 mB of each fluid");
         });
     }
 
@@ -475,6 +814,147 @@ public class AstralGameTests {
                     "Collector must auto-link to the receiver below it; outgoing targets = " + targets);
             helper.succeed();
         });
+    }
+
+    @GameTest(template = PLATFORM)
+    public void testLinkingToolTransmutesDeepslateIronOre(GameTestHelper helper) {
+        BlockPos target = CENTER.east(2);
+        helper.setBlock(CENTER, BlocksAS.COLLECTOR_CRYSTAL.get().defaultBlockState());
+        helper.setBlock(target, Blocks.DEEPSLATE_IRON_ORE.defaultBlockState());
+        helper.runAfterDelay(4, () -> {
+            ServerLevel level = helper.getLevel();
+            Player player = helper.makeMockSurvivalPlayer();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemsAS.LINKING_TOOL.get()));
+            try {
+                linkBlocks(helper, player, CENTER, target);
+            } finally {
+                LinkHandler.clearSession(player.getUUID());
+            }
+            GameRules.BooleanValue ignoreSky = level.getGameRules().getRule(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE);
+            boolean previousIgnoreSky = ignoreSky.get();
+            long previousTime = level.getDayTime();
+            try {
+                ignoreSky.set(true, level.getServer());
+                level.setDayTime(18000);
+                if (!(helper.getBlockEntity(CENTER) instanceof BlockEntityCollectorCrystal collector)) {
+                    helper.fail("The collecting crystal must exist");
+                    return;
+                }
+                collector.tick();
+                double loss = CommonConfig.CONFIG.transmissionLossPerBlock.get();
+                double delivered = collector.getStarlightProduction() * Math.pow(1.0 - loss, 2);
+                assertPositive(helper, "Collector production after distance loss", delivered);
+                helper.assertTrue(!TransmutationHelper.addStarlight(level, helper.absolutePos(target),
+                                100.0 - delivered / 2.0),
+                        "Deepslate iron ore must require the same 100 starlight as regular iron ore");
+                WorldNetworkHandler.getOrCreate(level).tick(level);
+            } finally {
+                level.setDayTime(previousTime);
+                ignoreSky.set(previousIgnoreSky, level.getServer());
+            }
+            helper.assertBlockPresent(BlocksAS.STARMETAL_ORE.get(), target);
+            helper.succeed();
+        });
+    }
+
+    /** Connects a collector through a lens and prism to two receiving blocks with the linking tool. */
+    @GameTest(template = PLATFORM)
+    public void testPrismLinksAndSplitsStarlight(GameTestHelper helper) {
+        BlockPos collectorPos = CENTER.north(3).above(2);
+        BlockPos lensPos = CENTER.north(2);
+        BlockPos prismPos = CENTER;
+        BlockPos leftPos = CENTER.west(2);
+        BlockPos rightPos = CENTER.east(2);
+        helper.setBlock(collectorPos, BlocksAS.COLLECTOR_CRYSTAL.get().defaultBlockState());
+        helper.setBlock(lensPos, BlocksAS.LENS.get().defaultBlockState());
+        helper.setBlock(prismPos, BlocksAS.PRISM.get().defaultBlockState());
+        helper.setBlock(leftPos, BlocksAS.GATEWAY.get().defaultBlockState());
+        helper.setBlock(rightPos, BlocksAS.GATEWAY.get().defaultBlockState());
+
+        helper.runAfterDelay(10, () -> {
+            ServerLevel level = helper.getLevel();
+            GameRules.BooleanValue ignoreSky = level.getGameRules().getRule(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE);
+            boolean previousIgnoreSky = ignoreSky.get();
+            long previousTime = level.getDayTime();
+            try {
+                // The Forge test platform can be underground in a normal world preset.
+                ignoreSky.set(true, level.getServer());
+                level.setDayTime(18000);
+                verifyPrismNetwork(helper, collectorPos, lensPos, prismPos, leftPos, rightPos);
+            } finally {
+                level.setDayTime(previousTime);
+                ignoreSky.set(previousIgnoreSky, level.getServer());
+            }
+            helper.succeed();
+        });
+    }
+
+    private void verifyPrismNetwork(GameTestHelper helper, BlockPos collectorPos, BlockPos lensPos,
+                                    BlockPos prismPos, BlockPos leftPos, BlockPos rightPos) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemsAS.LINKING_TOOL.get()));
+        try {
+            linkBlocks(helper, player, collectorPos, lensPos);
+            linkBlocks(helper, player, lensPos, prismPos);
+            linkBlocks(helper, player, prismPos, leftPos);
+            linkBlocks(helper, player, prismPos, rightPos);
+        } finally {
+            LinkHandler.clearSession(player.getUUID());
+        }
+
+        WorldNetworkHandler network = WorldNetworkHandler.getOrCreate(level);
+        helper.assertTrue(Set.copyOf(network.getOutgoingTargets(helper.absolutePos(prismPos)))
+                        .equals(Set.of(helper.absolutePos(leftPos), helper.absolutePos(rightPos))),
+                "The prism must link to both gateways without an outgoing link back to the lens");
+        Set<TransmissionLink> expectedLinks = Set.of(
+                new TransmissionLink(helper.absolutePos(collectorPos), helper.absolutePos(lensPos)),
+                new TransmissionLink(helper.absolutePos(lensPos), helper.absolutePos(prismPos)),
+                new TransmissionLink(helper.absolutePos(prismPos), helper.absolutePos(leftPos)),
+                new TransmissionLink(helper.absolutePos(prismPos), helper.absolutePos(rightPos)));
+        helper.assertTrue(Set.copyOf(network.getBeamLinks(helper.absolutePos(collectorPos))).equals(expectedLinks),
+                "The client must receive the real beam segments through the lens and prism");
+
+        BlockEntityCollectorCrystal collector = (BlockEntityCollectorCrystal) helper.getBlockEntity(collectorPos);
+        BlockEntityPrism prism = (BlockEntityPrism) helper.getBlockEntity(prismPos);
+        BlockEntityGateway left = requireGateway(helper, leftPos);
+        BlockEntityGateway right = requireGateway(helper, rightPos);
+        helper.assertTrue(collector != null && prism != null, "The collector and prism must be placed");
+        collector.tick();
+        double production = collector.getStarlightProduction();
+        assertPositive(helper, "Collector production", production);
+        double loss = CommonConfig.CONFIG.transmissionLossPerBlock.get();
+        double pathLength = Math.sqrt(collectorPos.distSqr(lensPos))
+                + Math.sqrt(lensPos.distSqr(prismPos)) + Math.sqrt(prismPos.distSqr(leftPos));
+        double branchInput = production * Math.pow(1.0 - loss, pathLength) * 0.95 / 2.0;
+
+        assertSplitDelivery(helper, network, left, right, branchInput * 0.85);
+
+        ItemStack crystal = new ItemStack(ItemsAS.ROCK_CRYSTAL.get());
+        CrystalProperties.setOnStack(crystal, CrystalProperties.createMaximum());
+        player.setItemInHand(InteractionHand.MAIN_HAND, crystal);
+        helper.useBlock(prismPos, player);
+        assertNear(helper, "Fully polished crystal efficiency", prism.getTransmissionEfficiency(), 1.0);
+        assertSplitDelivery(helper, network, left, right, branchInput);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(prismPos, player);
+        helper.assertTrue(prism.getHeldCrystal().isEmpty(), "Empty-hand use must return the crystal");
+        assertSplitDelivery(helper, network, left, right, branchInput * 0.85);
+
+        helper.useBlock(lensPos, player);
+        assertSplitDelivery(helper, network, left, right, branchInput / 0.95 * 0.85);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemsAS.LINKING_TOOL.get()));
+        clickWithLinkingTool(helper, player, prismPos);
+        player.setShiftKeyDown(true);
+        clickWithLinkingTool(helper, player, leftPos);
+        helper.assertTrue(network.getOutgoingTargets(helper.absolutePos(prismPos))
+                        .equals(List.of(helper.absolutePos(rightPos))),
+                "Sneak-clicking the selected prism's left target must leave the right branch linked");
+        clickWithLinkingTool(helper, player, prismPos);
+        helper.assertTrue(network.getOutgoingTargets(helper.absolutePos(prismPos)).isEmpty(),
+                "Sneak-clicking the prism without a selection must remove its remaining links");
     }
 
     // ========================================================================
@@ -1060,6 +1540,30 @@ public class AstralGameTests {
     // ========================================================================
     // Private helpers
     // ========================================================================
+
+    private static void linkBlocks(GameTestHelper helper, Player player, BlockPos source, BlockPos target) {
+        clickWithLinkingTool(helper, player, source);
+        clickWithLinkingTool(helper, player, target);
+    }
+
+    private static void clickWithLinkingTool(GameTestHelper helper, Player player, BlockPos relativePos) {
+        BlockPos pos = helper.absolutePos(relativePos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        helper.assertTrue(ItemsAS.LINKING_TOOL.get().doInteract(helper.getLevel(), player,
+                        InteractionHand.MAIN_HAND, player.getMainHandItem(), hit).consumesAction(),
+                "The linking tool must handle the click at " + relativePos);
+    }
+
+    private static void assertSplitDelivery(GameTestHelper helper, WorldNetworkHandler network,
+                                            BlockEntityGateway left, BlockEntityGateway right, double expected) {
+        double leftBefore = left.getStarlightBuffer();
+        double rightBefore = right.getStarlightBuffer();
+        network.tick(helper.getLevel());
+        double leftDelivered = left.getStarlightBuffer() - leftBefore;
+        double rightDelivered = right.getStarlightBuffer() - rightBefore;
+        helper.assertTrue(Math.abs(leftDelivered - expected) < 1e-7 && Math.abs(rightDelivered - expected) < 1e-7,
+                "Expected " + expected + " starlight per gateway, got " + leftDelivered + " and " + rightDelivered);
+    }
 
     @Nonnull
     private BlockEntityGateway requireGateway(@Nonnull GameTestHelper helper,

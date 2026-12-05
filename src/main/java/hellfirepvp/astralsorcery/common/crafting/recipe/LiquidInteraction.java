@@ -35,16 +35,21 @@ public class LiquidInteraction implements Recipe<Container> {
     @Nonnull
     private final FluidStack inputFluid2;
     private final float weight;
+    private final float consumeChance1;
+    private final float consumeChance2;
     @Nonnull
     private final ItemStack outputItem;
 
     public LiquidInteraction(@Nonnull ResourceLocation id, @Nonnull FluidStack inputFluid1,
                              @Nonnull FluidStack inputFluid2, float weight,
+                             float consumeChance1, float consumeChance2,
                              @Nonnull ItemStack outputItem) {
         this.id = id;
         this.inputFluid1 = inputFluid1;
         this.inputFluid2 = inputFluid2;
         this.weight = weight;
+        this.consumeChance1 = consumeChance1;
+        this.consumeChance2 = consumeChance2;
         this.outputItem = outputItem;
     }
 
@@ -62,6 +67,14 @@ public class LiquidInteraction implements Recipe<Container> {
         return weight;
     }
 
+    public float getConsumeChance1() {
+        return consumeChance1;
+    }
+
+    public float getConsumeChance2() {
+        return consumeChance2;
+    }
+
     @Nonnull
     public ItemStack getOutputItem() {
         return outputItem.copy();
@@ -71,11 +84,13 @@ public class LiquidInteraction implements Recipe<Container> {
      * Check if the given fluid pair matches this interaction (order-independent).
      */
     public boolean matchesFluids(@Nonnull FluidStack fluid1, @Nonnull FluidStack fluid2) {
-        boolean direct = fluid1.getFluid() == inputFluid1.getFluid()
-                && fluid2.getFluid() == inputFluid2.getFluid();
-        boolean reverse = fluid1.getFluid() == inputFluid2.getFluid()
-                && fluid2.getFluid() == inputFluid1.getFluid();
+        boolean direct = supplies(fluid1, inputFluid1) && supplies(fluid2, inputFluid2);
+        boolean reverse = supplies(fluid1, inputFluid2) && supplies(fluid2, inputFluid1);
         return direct || reverse;
+    }
+
+    private static boolean supplies(FluidStack available, FluidStack required) {
+        return !available.isEmpty() && available.isFluidEqual(required) && available.getAmount() >= required.getAmount();
     }
 
     @Override
@@ -126,10 +141,12 @@ public class LiquidInteraction implements Recipe<Container> {
             FluidStack fluid1 = RecipeHelper.readFluidStack(GsonHelper.getAsJsonObject(json, "fluid1"));
             FluidStack fluid2 = RecipeHelper.readFluidStack(GsonHelper.getAsJsonObject(json, "fluid2"));
             float weight = GsonHelper.getAsFloat(json, "weight", 1.0F);
+            float consumeChance1 = GsonHelper.getAsFloat(json, "consumeChance1", 1.0F);
+            float consumeChance2 = GsonHelper.getAsFloat(json, "consumeChance2", 1.0F);
             ItemStack output = json.has("output")
                     ? ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "output"))
                     : ItemStack.EMPTY;
-            return new LiquidInteraction(id, fluid1, fluid2, weight, output);
+            return new LiquidInteraction(id, fluid1, fluid2, weight, consumeChance1, consumeChance2, output);
         }
 
         @Nullable
@@ -138,8 +155,10 @@ public class LiquidInteraction implements Recipe<Container> {
             FluidStack fluid1 = RecipeHelper.readFluidStackFromNetwork(buf);
             FluidStack fluid2 = RecipeHelper.readFluidStackFromNetwork(buf);
             float weight = buf.readFloat();
+            float consumeChance1 = buf.readFloat();
+            float consumeChance2 = buf.readFloat();
             ItemStack output = buf.readItem();
-            return new LiquidInteraction(id, fluid1, fluid2, weight, output);
+            return new LiquidInteraction(id, fluid1, fluid2, weight, consumeChance1, consumeChance2, output);
         }
 
         @Override
@@ -147,6 +166,8 @@ public class LiquidInteraction implements Recipe<Container> {
             RecipeHelper.writeFluidStack(buf, recipe.inputFluid1);
             RecipeHelper.writeFluidStack(buf, recipe.inputFluid2);
             buf.writeFloat(recipe.weight);
+            buf.writeFloat(recipe.consumeChance1);
+            buf.writeFloat(recipe.consumeChance2);
             buf.writeItem(recipe.outputItem);
         }
     }

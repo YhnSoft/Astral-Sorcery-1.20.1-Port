@@ -2,5 +2,5 @@
   "type": "astralsorcery:block_transmutation",
   "input": "minecraft:netherrack",
   "output": "minecraft:nether_bricks",
-  "starlightRequired": 80
+  "starlightRequired": 200.0
 }

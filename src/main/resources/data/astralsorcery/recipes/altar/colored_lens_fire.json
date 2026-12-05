@@ -1,24 +1,54 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_fire",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:blaze_powder"},
-    {},
-    {"item": "minecraft:blaze_powder"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:blaze_powder"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
     {},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {},
+    {},
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
     {},
     {}
   ]

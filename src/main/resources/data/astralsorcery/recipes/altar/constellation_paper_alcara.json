@@ -1,37 +1,73 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 300,
-  "starlight_required": 3840,
+  "craft_duration": 420,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:constellation_paper",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:nether_wart"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "minecraft:nether_wart"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:nether_wart"},
-    {},
-    {"item": "minecraft:black_dye"},
-    {},
-    {},
-    {},
-    {"item": "minecraft:nether_wart"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "forge:crops/nether_wart"
+    },
+    {
+      "tag": "forge:crops/nether_wart"
+    },
+    {
+      "tag": "forge:crops/nether_wart"
+    },
+    {
+      "tag": "forge:crops/nether_wart"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "tag": "forge:crops/nether_wart"
+    },
+    {
+      "tag": "forge:ender_pearls"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base",
+  "options": {
+    "constellation": "astralsorcery:alcara"
+  }
 }

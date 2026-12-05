@@ -1,55 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 600,
+  "craft_duration": 720,
   "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_fornax",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
-    {},
     {
-      "item": "astralsorcery:stardust"
+      "item": "minecraft:coal"
     },
     {},
-    {},
+    {
+      "item": "minecraft:coal"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "item": "minecraft:coal"
+    },
     {},
     {
       "item": "minecraft:coal"
     },
     {},
     {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
     {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "astralsorcery:stardust"
     },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:fornax",
+  "relay_inputs": [
     {
       "item": "minecraft:coal"
     },
     {
-      "item": "minecraft:leather_chestplate"
+      "tag": "forge:dusts/redstone"
     },
     {
-      "item": "minecraft:coal"
+      "tag": "forge:ingots/iron"
     },
     {
-      "item": "astralsorcery:resonating_gem"
-    },
-    {},
-    {},
-    {
-      "item": "minecraft:coal"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:stardust"
-    },
-    {},
-    {},
-    {},
-    {},
-    {}
-  ]
+      "tag": "forge:gunpowder"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:fornax"
+  }
 }

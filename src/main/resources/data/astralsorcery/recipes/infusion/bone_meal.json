@@ -1,12 +1,16 @@
 {
   "type": "astralsorcery:liquid_infusion",
   "input": {
-    "item": "minecraft:bone"
+    "tag": "forge:bones"
   },
   "output": {
     "item": "minecraft:bone_meal",
     "count": 4
   },
   "fluidMbRequired": 50,
-  "craftDuration": 40
+  "craftDuration": 100,
+  "consumeMultiple": false,
+  "copyNBTToOutputs": false,
+  "poolConsumptionChance": 0.1,
+  "acceptChaliceInput": true
 }

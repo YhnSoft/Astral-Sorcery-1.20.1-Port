@@ -2,5 +2,5 @@
   "type": "astralsorcery:block_transmutation",
   "input": "minecraft:pumpkin",
   "output": "minecraft:cake",
-  "starlightRequired": 200
+  "starlightRequired": 500.0
 }

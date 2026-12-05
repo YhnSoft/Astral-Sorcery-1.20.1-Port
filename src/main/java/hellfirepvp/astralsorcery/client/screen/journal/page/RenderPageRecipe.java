@@ -10,6 +10,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.common.crafting.IShapedRecipe;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -38,16 +39,22 @@ public class RenderPageRecipe extends RenderPageRecipeTemplate {
     public static RenderPageRecipe fromRecipe(@Nullable ResearchNode node, int nodePage, Recipe<?> recipe) {
         NonNullList<Ingredient> ingredients = recipe.getIngredients();
         Map<Integer, Ingredient> inputs = new HashMap<>();
-        for (int i = 0; i < 9; i++) inputs.put(i, Ingredient.EMPTY);
-
-        boolean single = ingredients.size() == 1;
-        for (int xx = 0; xx < 3; xx++) {
-            for (int zz = 0; zz < 3; zz++) {
-                int slot = xx + zz * 3;
-                int idx = single ? slot - 4 : slot;
-                if (idx >= 0 && idx < ingredients.size()) {
-                    inputs.put(slot, ingredients.get(idx));
+        if (recipe instanceof IShapedRecipe<?> shaped) {
+            int width = shaped.getRecipeWidth();
+            int height = shaped.getRecipeHeight();
+            if (width > 0 && width <= 3 && height > 0 && height <= 3) {
+                int offsetX = (3 - width) / 2;
+                int offsetY = (3 - height) / 2;
+                for (int i = 0; i < Math.min(ingredients.size(), width * height); i++) {
+                    int column = offsetX + i % width;
+                    int row = offsetY + i / width;
+                    inputs.put(column + row * 3, ingredients.get(i));
                 }
+            }
+        } else {
+            for (int i = 0; i < Math.min(ingredients.size(), 9); i++) {
+                int slot = ingredients.size() == 1 ? 4 : i;
+                inputs.put(slot, ingredients.get(i));
             }
         }
         // Use getResultItem with empty RegistryAccess for display purposes

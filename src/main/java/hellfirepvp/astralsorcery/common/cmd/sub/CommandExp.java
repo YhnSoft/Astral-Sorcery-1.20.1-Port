@@ -33,11 +33,13 @@ public class CommandExp implements Command<CommandSourceStack> {
         long exp = LongArgumentType.getLong(context, "exp");
         if (ResearchManager.setExp(player, exp)) {
             context.getSource().sendSuccess(
-                    () -> Component.literal("Perk exp set to " + exp + ".").withStyle(ChatFormatting.GREEN), true);
+                    () -> Component.translatable("astralsorcery.command.progress.perk_exp_set", exp)
+                            .withStyle(ChatFormatting.GREEN), true);
             return Command.SINGLE_SUCCESS;
         }
         context.getSource().sendSuccess(
-                () -> Component.literal("Failed — player has no progress data.").withStyle(ChatFormatting.RED), true);
+                () -> Component.translatable("astralsorcery.command.progress.no_data")
+                        .withStyle(ChatFormatting.RED), true);
         return 0;
     }
 }

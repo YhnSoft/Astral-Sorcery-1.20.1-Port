@@ -7,6 +7,7 @@
     "fluid": "minecraft:water",
     "amount": 1
   },
-  "productionMultiplier": 0.5,
-  "color": 33023
+  "productionMultiplier": 1.0,
+  "color": -11310593,
+  "shatterMultiplier": 30.0
 }

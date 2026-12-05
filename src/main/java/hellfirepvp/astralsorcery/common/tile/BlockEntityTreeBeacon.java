@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -37,6 +38,8 @@ public class BlockEntityTreeBeacon extends BlockEntityTick implements IStarlight
 
     /** How many blocks in each horizontal direction the effect reaches. */
     private static final int EFFECT_RANGE = 16;
+    private static final int MIN_GROWTH_HEIGHT = -2;
+    private static final int MAX_GROWTH_HEIGHT = 4;
 
     /** Starlight consumed per growth tick. */
     private static final float STARLIGHT_PER_TICK = 0.5f;
@@ -101,7 +104,7 @@ public class BlockEntityTreeBeacon extends BlockEntityTick implements IStarlight
         int dz = currentLevel.getRandom().nextInt(EFFECT_RANGE * 2 + 1) - EFFECT_RANGE;
 
         // Check a column of blocks for growable plants
-        for (int dy = -2; dy <= 4; dy++) {
+        for (int dy = MIN_GROWTH_HEIGHT; dy <= MAX_GROWTH_HEIGHT; dy++) {
             BlockPos target = worldPosition.offset(dx, dy, dz);
             BlockState targetState = currentLevel.getBlockState(target);
 
@@ -149,6 +152,12 @@ public class BlockEntityTreeBeacon extends BlockEntityTick implements IStarlight
 
     public boolean isActive() {
         return active;
+    }
+
+    @Nonnull
+    public AABB getGrowthBounds() {
+        return new AABB(worldPosition.offset(-EFFECT_RANGE, MIN_GROWTH_HEIGHT, -EFFECT_RANGE),
+                worldPosition.offset(EFFECT_RANGE + 1, MAX_GROWTH_HEIGHT + 1, EFFECT_RANGE + 1));
     }
 
 

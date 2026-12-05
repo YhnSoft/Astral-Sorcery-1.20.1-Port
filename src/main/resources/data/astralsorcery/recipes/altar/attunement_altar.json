@@ -2,24 +2,48 @@
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
   "craft_duration": 200,
-  "starlight_required": 600,
+  "starlight_required": 1600,
   "output": {
     "item": "astralsorcery:attunement_altar",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
     {},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {}
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:spectral_relay"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    }
   ]
 }

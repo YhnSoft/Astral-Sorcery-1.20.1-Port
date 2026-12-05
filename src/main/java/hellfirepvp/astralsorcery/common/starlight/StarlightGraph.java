@@ -279,18 +279,22 @@ public class StarlightGraph {
 
     /**
      * Adds a directed link from one node to another.
-     * Both positions must be registered nodes and within the configured max range.
+     * The source must be registered, and the destination must be a registered node or a valid transmutation target.
      *
      * @return true if the link was added, false if invalid or already present
      */
     public boolean addLink(@Nonnull BlockPos from, @Nonnull BlockPos to) {
+        return addLink(from, to, false);
+    }
+
+    boolean addLink(@Nonnull BlockPos from, @Nonnull BlockPos to, boolean transmutationTarget) {
         from = from.immutable();
         to = to.immutable();
 
         if (from.equals(to)) {
             return false;
         }
-        if (!isKnownNode(from) || !isKnownNode(to)) {
+        if (!isKnownNode(from) || !transmutationTarget && !isKnownNode(to)) {
             AstralSorcery.log.debug("Rejected link {} -> {}: one or both positions not registered",
                     from.toShortString(), to.toShortString());
             return false;

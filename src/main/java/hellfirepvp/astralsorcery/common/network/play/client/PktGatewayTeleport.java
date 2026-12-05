@@ -73,9 +73,9 @@ public class PktGatewayTeleport {
         ctx.get().setPacketHandled(true);
     }
 
-    private static void performTeleport(@Nonnull ServerPlayer player,
-                                         @Nonnull BlockPos targetPos,
-                                         @Nonnull String targetDimension) {
+    public static void performTeleport(@Nonnull ServerPlayer player,
+                                       @Nonnull BlockPos targetPos,
+                                       @Nonnull String targetDimension) {
         MinecraftServer server = player.getServer();
         if (server == null) return;
 
@@ -90,9 +90,10 @@ public class PktGatewayTeleport {
         }
 
         // Step 2: Verify target gateway exists in network
+        ResourceLocation targetId = ResourceLocation.tryParse(targetDimension);
+        if (targetId == null) return;
         GatewayHandler handler = GatewayHandler.get(server);
-        ResourceKey<Level> targetDimKey = ResourceKey.create(
-                Registries.DIMENSION, new ResourceLocation(targetDimension));
+        ResourceKey<Level> targetDimKey = ResourceKey.create(Registries.DIMENSION, targetId);
 
         GatewayHandler.GatewayEntry targetEntry = handler.getGatewayAt(targetDimKey, targetPos);
         if (targetEntry == null) {
@@ -120,6 +121,14 @@ public class PktGatewayTeleport {
             }
         }
 
+        ServerLevel targetLevel = server.getLevel(targetDimKey);
+        if (targetLevel == null || !(targetLevel.getBlockEntity(targetPos) instanceof BlockEntityGateway gateway)
+                || !gateway.validateStructure()) {
+            AstralSorcery.log.debug("Gateway teleport denied for {}: destination is unavailable or incomplete",
+                    player.getName().getString());
+            return;
+        }
+
         // Step 4.5: Starlight cost check
         double costPerBlock = CommonConfig.CONFIG.gatewayCostPerBlock.get();
         if (costPerBlock > 0.0) {
@@ -136,15 +145,7 @@ public class PktGatewayTeleport {
             }
         }
 
-        // Step 5: Get or load the target dimension
-        ServerLevel targetLevel = server.getLevel(targetDimKey);
-        if (targetLevel == null) {
-            AstralSorcery.log.warn("Gateway teleport denied: dimension {} not loaded",
-                    targetDimension);
-            return;
-        }
-
-        // Step 6: Teleport the player
+        BlockPos sourcePos = sourceGateway.getBlockPos();
         double destX = targetPos.getX() + 0.5;
         double destY = targetPos.getY() + 1.0; // Stand on top of gateway block
         double destZ = targetPos.getZ() + 0.5;
@@ -161,7 +162,6 @@ public class PktGatewayTeleport {
         AstralSorcery.log.debug("Gateway teleport: {} -> {} in {}",
                 player.getName().getString(), targetPos, targetDimension);
 
-        BlockPos sourcePos = BlockPos.containing(player.position());
         PacketChannel.sendToAllTracking(
                 new PktParticleEvent(PktParticleEvent.GATEWAY_ACTIVATE, sourcePos),
                 sourceLevel, sourcePos);
@@ -188,20 +188,24 @@ public class PktGatewayTeleport {
     private static BlockEntityGateway findNearbyGateway(@Nonnull ServerLevel level,
                                                          @Nonnull BlockPos center) {
         int searchRadius = 4;
+        BlockEntityGateway nearest = null;
+        double nearestDistance = MAX_SOURCE_DISTANCE_SQ;
         for (int dx = -searchRadius; dx <= searchRadius; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -searchRadius; dz <= searchRadius; dz++) {
                     BlockPos checkPos = center.offset(dx, dy, dz);
-                    if (center.distSqr(checkPos) > MAX_SOURCE_DISTANCE_SQ) {
+                    double distance = center.distSqr(checkPos);
+                    if (distance > nearestDistance || !level.isLoaded(checkPos)) {
                         continue;
                     }
                     BlockEntity be = level.getBlockEntity(checkPos);
-                    if (be instanceof BlockEntityGateway gateway && gateway.isStructureValid()) {
-                        return gateway;
+                    if (be instanceof BlockEntityGateway gateway && gateway.validateStructure()) {
+                        nearest = gateway;
+                        nearestDistance = distance;
                     }
                 }
             }
         }
-        return null;
+        return nearest;
     }
 }

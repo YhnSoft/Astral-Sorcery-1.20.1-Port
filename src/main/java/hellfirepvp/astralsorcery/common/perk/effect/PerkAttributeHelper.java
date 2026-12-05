@@ -151,7 +151,8 @@ public final class PerkAttributeHelper {
                 AttributeModifier vanilla = new AttributeModifier(
                         mod.getId(),
                         "AstralSorcery perk: " + mod.getAttributeType(),
-                        mod.getValue(),
+                        mod.getModifierType() == hellfirepvp.astralsorcery.common.perk.modifier.ModifierType.STACKING_MULTIPLY
+                                ? mod.getValue() - 1.0 : mod.getValue(),
                         PerkAttributeType.toVanillaOperation(mod.getModifierType())
                 );
                 instance.addTransientModifier(vanilla);

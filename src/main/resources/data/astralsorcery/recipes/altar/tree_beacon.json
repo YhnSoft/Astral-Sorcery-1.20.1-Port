@@ -1,25 +1,65 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 800,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2400,
   "output": {
     "item": "astralsorcery:tree_beacon",
     "count": 1
   },
   "inputs": [
-    {"tag": "minecraft:leaves"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"tag": "minecraft:leaves"},
-    {"item": "astralsorcery:aquamarine"},
-    {"tag": "minecraft:saplings"},
-    {"item": "astralsorcery:aquamarine"},
-    {"tag": "minecraft:logs"},
-    {"item": "astralsorcery:stardust"},
-    {"tag": "minecraft:logs"},
+    {
+      "tag": "minecraft:leaves"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "minecraft:leaves"
+    },
+    {
+      "tag": "minecraft:leaves"
+    },
+    {
+      "tag": "minecraft:saplings"
+    },
+    {
+      "tag": "minecraft:leaves"
+    },
+    {
+      "tag": "minecraft:leaves"
+    },
+    {
+      "type": "astralsorcery:fluid_ingredient",
+      "fluid": [
+        {
+          "fluid": "astralsorcery:liquid_starlight",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "tag": "minecraft:leaves"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
     {},
     {},
     {},
-    {}
+    {},
+    {},
+    {},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    }
   ]
 }

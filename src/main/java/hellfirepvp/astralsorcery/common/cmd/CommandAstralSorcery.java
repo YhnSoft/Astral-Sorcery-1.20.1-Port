@@ -73,7 +73,7 @@ public class CommandAstralSorcery {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     PlayerProgress progress = PlayerProgressHelper.getProgress(player);
                     if (progress == null) {
-                        ctx.getSource().sendFailure(Component.literal("No progress data found."));
+                        ctx.getSource().sendFailure(Component.translatable("astralsorcery.command.progress.no_data"));
                         return 0;
                     }
 
@@ -82,19 +82,23 @@ public class CommandAstralSorcery {
                     int spent = progress.getAllocatedPerks().size();
                     ResourceLocation attunement = progress.getAttunedConstellation();
 
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "--- Astral Sorcery Progress ---"), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Tier: " + progress.getTierReached().name()), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Constellation: " + (attunement != null ? attunement.toString() : "none")), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Perk Level: " + level + " (exp: " + progress.getPerkExp() + ")"), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Perk Points: " + spent + "/" + totalPoints + " allocated"), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Constellations discovered: " + progress.getDiscoveredConstellations().size()),
-                            false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.header"), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.tier",
+                            Component.translatable("astralsorcery.progress.tier." +
+                                    progress.getTierReached().name().toLowerCase(java.util.Locale.ROOT))), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.constellation",
+                            attunement != null ? Component.translatable("astralsorcery.constellation." + attunement.getPath()) :
+                                    Component.translatable("astralsorcery.command.progress.none")), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.perk_level", level, progress.getPerkExp()), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.perk_points", spent, totalPoints), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                            "astralsorcery.command.progress.discovered",
+                            progress.getDiscoveredConstellations().size()), false);
 
                     return 1;
                 });
@@ -159,15 +163,15 @@ public class CommandAstralSorcery {
     private static int doPerkExp(CommandSourceStack src, ServerPlayer target, int amount) {
         PlayerProgress progress = PlayerProgressHelper.getProgress(target);
         if (progress == null) {
-            src.sendFailure(Component.literal("No progress data found."));
+            src.sendFailure(Component.translatable("astralsorcery.command.progress.no_data"));
             return 0;
         }
         long newExp = progress.getPerkExp() + amount;
         progress.setPerkExp(newExp);
         int newLevel = PerkLevelManager.getLevelFromExp(newExp);
         PacketChannel.sendToPlayer(new PktSyncPlayerProgress(progress), target);
-        src.sendSuccess(() -> Component.literal("Added " + amount + " perk exp to " + target.getGameProfile().getName()
-                + ". Now level " + newLevel + " (total: " + newExp + ")"), true);
+        src.sendSuccess(() -> Component.translatable("astralsorcery.command.progress.perk_exp_added",
+                amount, target.getGameProfile().getName(), newLevel, newExp), true);
         return 1;
     }
 

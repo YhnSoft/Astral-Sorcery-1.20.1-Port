@@ -1,37 +1,73 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 300,
-  "starlight_required": 3840,
+  "craft_duration": 420,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:constellation_paper",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:glowstone_dust"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "minecraft:glowstone_dust"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:glowstone_dust"},
-    {},
-    {"item": "minecraft:black_dye"},
-    {},
-    {},
-    {},
-    {"item": "minecraft:glowstone_dust"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "item": "minecraft:torch"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base",
+  "options": {
+    "constellation": "astralsorcery:lucerna"
+  }
 }

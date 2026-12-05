@@ -2,13 +2,15 @@
   "type": "astralsorcery:liquid_interaction",
   "fluid1": {
     "fluid": "minecraft:water",
-    "amount": 30
+    "amount": 100
   },
   "fluid2": {
     "fluid": "minecraft:lava",
-    "amount": 30
+    "amount": 100
   },
-  "weight": 1.0,
+  "consumeChance1": 0.5,
+  "consumeChance2": 0.5,
+  "weight": 1,
   "output": {
     "item": "minecraft:obsidian",
     "count": 1

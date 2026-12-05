@@ -2,20 +2,30 @@
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
   "craft_duration": 60,
-  "starlight_required": 50,
+  "starlight_required": 400,
   "output": {
     "item": "astralsorcery:illumination_powder",
     "count": 16
   },
   "inputs": [
-    {"item": "minecraft:glowstone_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:glowstone_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:glowstone_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:glowstone_dust"}
+    {},
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {},
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {},
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {}
   ]
 }

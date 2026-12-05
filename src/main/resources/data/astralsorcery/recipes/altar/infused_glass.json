@@ -1,25 +1,55 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 600,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2400,
   "output": {
     "item": "astralsorcery:infused_glass",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:glass_lens"},
     {},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "astralsorcery:colored_lens"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
-    {"item": "minecraft:glass_pane"},
     {},
-    {"item": "minecraft:glass_pane"},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
     {}
   ]
 }

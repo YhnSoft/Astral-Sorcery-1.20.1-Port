@@ -75,10 +75,10 @@ public class BlockCollectorCrystal extends BlockEntityBlock implements BlockDyna
             return 0xFFFFFF;
         }
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof BlockEntityCollectorCrystal collector) {
+        if (be instanceof BlockEntityCollectorCrystal collector && collector.getAttunedConstellation() != null) {
             return collector.getConstellationColor();
         }
-        return celestial ? 0x4488DD : 0xAAAAFF;
+        return 0xFFFFFF;
     }
 
     @Override

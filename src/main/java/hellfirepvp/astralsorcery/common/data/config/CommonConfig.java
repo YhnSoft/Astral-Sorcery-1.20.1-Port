@@ -297,7 +297,8 @@ public final class CommonConfig {
                 .comment("Maximum fluid storage capacity (mB)")
                 .defineInRange("maxStorage", 2000, 100, 100000);
         wellCatalystConsumptionChance = builder
-                .comment("Chance per cycle for the catalyst item to be consumed")
+                .comment("Chance per cycle for custom catalysts without a shatter multiplier. "
+                        + "For other catalysts, this scales their break probability relative to the default.")
                 .defineInRange("catalystConsumption", 0.002, 0.0, 1.0);
         builder.pop();
 

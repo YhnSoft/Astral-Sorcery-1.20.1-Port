@@ -80,6 +80,10 @@ public final class PerkTreeData {
      * Builds and registers the entire perk tree into the PerkTree singleton.
      */
     public static void buildTree() {
+        ReferencePerkTreeData.buildTree();
+    }
+
+    private static void buildLegacyTree() {
         PerkTree.clearForTesting();
 
         // ======================================================================

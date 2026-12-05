@@ -21,11 +21,13 @@ public class EffectAltarDefaultLightbeams extends AltarRecipeEffect {
         if (state != ActiveSimpleAltarRecipe.CraftState.ACTIVE) return;
         if (RAND.nextInt(8) != 0) return;
         Vec3 center = altarCenter(altar);
-        double reach = Math.max(1.5, pillarReach(altar.getAltarType()) * 0.85);
+        double pillarReach = pillarReach(altar.getAltarType());
+        if (pillarReach == 0) return;
+        Vec3 pillar = center.add(randomPillarOffset(altar.getAltarType()));
         Vec3 from = new Vec3(
-                center.x + (RAND.nextDouble() - 0.5) * reach * 2,
-                center.y - 0.6,
-                center.z + (RAND.nextDouble() - 0.5) * reach * 2);
+                pillar.x + (RAND.nextDouble() - 0.5) * 0.5,
+                pillar.y - 0.6,
+                pillar.z + (RAND.nextDouble() - 0.5) * 0.5);
         Vec3 to = from.add(0, 5 + RAND.nextFloat() * 3, 0);
         EffectHelper.lightbeamStarlight(from, to, 40 + RAND.nextInt(30));
     }

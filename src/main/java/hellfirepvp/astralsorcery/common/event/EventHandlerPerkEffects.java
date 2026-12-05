@@ -11,8 +11,10 @@ import hellfirepvp.astralsorcery.common.util.block.TreeDiscoverer;
 import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgressManager;
+import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
+import hellfirepvp.astralsorcery.common.perk.effect.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyAddEnchantment;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyAreaOfEffect;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyBleed;
@@ -165,7 +167,14 @@ public class EventHandlerPerkEffects {
         if (player.level().isClientSide()) return;
         if (!hasPerk(player, AstralSorcery.key("key_rampage"))) return;
 
-        int dur = KeyRampage.RAMPAGE_TICKS;
+        PlayerProgress progress = PlayerProgressHelper.getProgress(player);
+        if (progress == null) return;
+        double perkEffect = PerkAttributeHelper.computeValue(player, progress.getAllocatedPerks(),
+                PerkAttributeTypesAS.ATTR_TYPE_PERK_EFFECT.getKey(), 1.0);
+        if (player.getRandom().nextDouble() >= Math.min(1.0, perkEffect)) return;
+        int dur = (int) Math.round(PerkAttributeHelper.computeValue(player, progress.getAllocatedPerks(),
+                PerkAttributeTypesAS.ATTR_TYPE_RAMPAGE_DURATION.getKey(), KeyRampage.RAMPAGE_TICKS)
+                * perkEffect);
         player.addEffect(new MobEffectInstance(Objects.requireNonNull(MobEffects.MOVEMENT_SPEED),  dur, 1, false, false));
         player.addEffect(new MobEffectInstance(Objects.requireNonNull(MobEffects.DIG_SPEED),       dur, 1, false, false));
         player.addEffect(new MobEffectInstance(Objects.requireNonNull(MobEffects.DAMAGE_BOOST),    dur, 0, false, false));
@@ -180,10 +189,19 @@ public class EventHandlerPerkEffects {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (!hasPerk(player, AstralSorcery.key("key_bleed"))) return;
 
-        if (player.getRandom().nextFloat() < KeyBleed.BLEED_CHANCE) {
+        PlayerProgress progress = PlayerProgressHelper.getProgress(player);
+        if (progress == null) return;
+        Set<ResourceLocation> allocated = progress.getAllocatedPerks();
+        double chance = PerkAttributeHelper.computeValue(player, allocated,
+                PerkAttributeTypesAS.ATTR_TYPE_BLEED_CHANCE.getKey(), KeyBleed.BLEED_CHANCE);
+        int duration = (int) Math.round(PerkAttributeHelper.computeValue(player, allocated,
+                PerkAttributeTypesAS.ATTR_TYPE_BLEED_DURATION.getKey(), KeyBleed.BLEED_DURATION));
+        int amplifier = (int) Math.round(PerkAttributeHelper.computeValue(player, allocated,
+                PerkAttributeTypesAS.ATTR_TYPE_BLEED_STACKS.getKey(), 3.0)) - 1;
+        if (player.getRandom().nextDouble() < Math.min(1.0, chance)) {
             event.getEntity().addEffect(new MobEffectInstance(
                     hellfirepvp.astralsorcery.common.lib.EffectsAS.EFFECT_BLEED.get(),
-                    KeyBleed.BLEED_DURATION, 0, false, true));
+                    duration, Math.max(0, amplifier), false, true));
         }
     }
 
@@ -320,7 +338,11 @@ public class EventHandlerPerkEffects {
     public void onLightningArc(@Nonnull LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (!hasPerk(player, AstralSorcery.key("key_lightning_arc"))) return;
-        if (player.getRandom().nextFloat() >= KeyLightningArc.ARC_CHANCE) return;
+        PlayerProgress progress = PlayerProgressHelper.getProgress(player);
+        if (progress == null) return;
+        double perkEffect = PerkAttributeHelper.computeValue(player, progress.getAllocatedPerks(),
+                PerkAttributeTypesAS.ATTR_TYPE_PERK_EFFECT.getKey(), 1.0);
+        if (player.getRandom().nextDouble() >= Math.min(1.0, KeyLightningArc.ARC_CHANCE * perkEffect)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
 
         float arcDamage = event.getAmount() * KeyLightningArc.ARC_DAMAGE;
@@ -330,7 +352,9 @@ public class EventHandlerPerkEffects {
         hit.add(player);
 
         LivingEntity current = primary;
-        for (int chain = 0; chain < KeyLightningArc.ARC_CHAINS; chain++) {
+        int chains = (int) Math.round(PerkAttributeHelper.computeValue(player, progress.getAllocatedPerks(),
+                PerkAttributeTypesAS.ATTR_TYPE_ARC_CHAINS.getKey(), KeyLightningArc.ARC_CHAINS));
+        for (int chain = 0; chain < Math.min(chains, 16); chain++) {
             AABB search = current.getBoundingBox().inflate(KeyLightningArc.ARC_RANGE);
             @Nullable LivingEntity next = null;
             double bestDist = Double.MAX_VALUE;
@@ -542,7 +566,9 @@ public class EventHandlerPerkEffects {
         if (progress == null) return;
         if (progress.getAttunedConstellation() == null) return;
 
-        double multiplier = CommonConfig.CONFIG.perkExpMultiplier.get();
+        double multiplier = CommonConfig.CONFIG.perkExpMultiplier.get()
+                * PerkAttributeHelper.computeValue(player, progress.getAllocatedPerks(),
+                        PerkAttributeTypesAS.ATTR_TYPE_PERK_EXPERIENCE.getKey(), 1.0);
         long perkExpGain = (long) (event.getOrb().getValue() * 10L * multiplier);
         progress.setPerkExp(progress.getPerkExp() + perkExpGain);
         AstralAdvancementTriggers.PERK_LEVEL.trigger(serverPlayer);

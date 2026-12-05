@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/MrWizard94-Compile/Astral-Sorcery-1.20.1-Port/actions/workflows/build.yml/badge.svg)](https://github.com/MrWizard94-Compile/Astral-Sorcery-1.20.1-Port/actions/workflows/build.yml)
 
-A community port of [Astral Sorcery](https://github.com/HellFirePvP/AstralSorcery) by HellFirePvP to **Minecraft 1.20.1 with Forge**. The original mod stopped development at 1.16.5; this port brings it forward with clean, maintainable code targeting long-term support.
+A community port of [Astral Sorcery](https://github.com/HellFirePvP/AstralSorcery) by HellFirePvP to **Minecraft 1.20.1 with Forge**. Its compatibility reference is Astral Sorcery 1.14.1 for Minecraft 1.16.5.
 
 ---
 
@@ -62,6 +62,10 @@ The build enforces zero violations on both tools:
 ---
 
 ## Current Status
+
+The [reference comparison](.claude/TODO.md#1165-reference-comparison) tracks verified behavior and the remaining differences from the 1.16.5 release.
+
+Attunement, Constellation, and Radiance altars require their tier's multiblock to craft. Use the Astral Tome's structure pages to check builds upgraded from earlier port versions.
 
 Core systems ported and functional:
 

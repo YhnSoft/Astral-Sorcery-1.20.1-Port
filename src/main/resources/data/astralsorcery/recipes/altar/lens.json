@@ -1,21 +1,52 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "discovery",
-  "craft_duration": 60,
-  "starlight_required": 100,
+  "altar_type": "attunement",
+  "craft_duration": 200,
+  "starlight_required": 600,
   "output": {
     "item": "astralsorcery:lens",
     "count": 1
   },
   "inputs": [
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:infused_wood_engraved"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:infused_wood_engraved"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {}
-  ]
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    }
+  ],
+  "recipe_class": "astralsorcery:crystal_count"
 }

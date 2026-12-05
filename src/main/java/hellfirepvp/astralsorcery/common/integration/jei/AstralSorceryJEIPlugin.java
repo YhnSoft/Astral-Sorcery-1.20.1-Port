@@ -57,7 +57,8 @@ public class AstralSorceryJEIPlugin implements IModPlugin {
     public void registerCategories(@Nonnull IRecipeCategoryRegistration registration) {
         var guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
-                new AltarRecipeCategory(guiHelper),
+                AltarRecipeCategory.createCategories(guiHelper).toArray(AltarRecipeCategory[]::new));
+        registration.addRecipeCategories(
                 new InfuserRecipeCategory(guiHelper),
                 new WellRecipeCategory(guiHelper),
                 new TransmutationRecipeCategory(guiHelper),
@@ -82,7 +83,12 @@ public class AstralSorceryJEIPlugin implements IModPlugin {
 
         List<SimpleAltarRecipe> altarRecipes =
                 recipeManager.getAllRecipesFor(RecipeTypesAS.ALTAR.get());
-        registration.addRecipes(AltarRecipeCategory.RECIPE_TYPE, altarRecipes);
+        for (var altarType : hellfirepvp.astralsorcery.common.block.tile.BlockAltar.AltarType.values()) {
+            List<SimpleAltarRecipe> recipesForTier = altarRecipes.stream()
+                    .filter(recipe -> recipe.getAltarType() == altarType)
+                    .toList();
+            registration.addRecipes(AltarRecipeCategory.recipeType(altarType), recipesForTier);
+        }
 
         List<LiquidInfusion> infuserRecipes =
                 recipeManager.getAllRecipesFor(RecipeTypesAS.LIQUID_INFUSION.get());

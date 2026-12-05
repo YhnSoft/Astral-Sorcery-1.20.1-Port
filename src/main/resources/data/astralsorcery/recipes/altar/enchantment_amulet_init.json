@@ -2,30 +2,54 @@
   "type": "astralsorcery:altar",
   "altar_type": "constellation",
   "craft_duration": 400,
-  "starlight_required": 3500,
+  "starlight_required": 2800,
   "output": {
     "item": "astralsorcery:enchantment_amulet",
     "count": 1
   },
   "inputs": [
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:string"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:shifting_star"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {
+      "item": "minecraft:ender_eye"
+    },
     {},
     {},
     {},
     {},
-    {"item": "minecraft:gold_ingot"},
-    {"item": "minecraft:string"},
     {},
-    {"item": "astralsorcery:shifting_star"},
-    {"item": "minecraft:ender_eye"},
-    {"item": "astralsorcery:stardust"},
     {},
-    {"item": "astralsorcery:stardust"},
     {},
-    {"item": "astralsorcery:stardust"},
     {},
-    {"item": "astralsorcery:stardust"},
     {},
-    {"item": "astralsorcery:stardust"},
-    {}, {}, {}
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

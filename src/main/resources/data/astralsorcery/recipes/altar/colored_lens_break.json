@@ -1,24 +1,46 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_break",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:diamond"},
-    {},
-    {"item": "minecraft:iron_pickaxe"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:iron_pickaxe"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "tag": "forge:gems/diamond"
+    },
     {},
     {},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
+    {},
+    {
+      "item": "minecraft:iron_pickaxe"
+    },
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
     {},
     {}
   ]

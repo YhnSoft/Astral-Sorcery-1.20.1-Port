@@ -29,7 +29,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -212,7 +211,11 @@ public class WorldNetworkHandler extends SavedData {
     // ========================================================================
 
     public boolean addLink(@Nonnull BlockPos from, @Nonnull BlockPos to) {
-        boolean added = graph.addLink(from, to);
+        return addLink(from, to, false);
+    }
+
+    boolean addLink(@Nonnull BlockPos from, @Nonnull BlockPos to, boolean transmutationTarget) {
+        boolean added = graph.addLink(from, to, transmutationTarget);
         if (added) {
             setDirty();
         }
@@ -419,22 +422,22 @@ public class WorldNetworkHandler extends SavedData {
     private void syncDirtySources(@Nonnull ServerLevel level) {
         Set<BlockPos> dirty = graph.takeDirtySourcePositions();
         for (BlockPos sourcePos : dirty) {
-            List<BlockPos> reachable = computeReachableTargets(sourcePos);
+            List<TransmissionLink> links = getBeamLinks(sourcePos);
             StarlightGraph.SourceEntry source = graph.getSource(sourcePos);
             double starlight = source != null ? resolveSourceProduction(level, sourcePos, source) : 0;
 
-            PktSyncStarlightNetwork pkt = new PktSyncStarlightNetwork(sourcePos, reachable, starlight);
+            PktSyncStarlightNetwork pkt = new PktSyncStarlightNetwork(sourcePos, links, starlight);
             PacketChannel.sendToAllTracking(pkt, level, sourcePos);
         }
     }
 
     /**
-     * Computes all positions reachable from a source via BFS, for client beam rendering.
+     * Collects actual source, relay, and prism links for client beam rendering.
      */
     @Nonnull
-    private List<BlockPos> computeReachableTargets(@Nonnull BlockPos sourcePos) {
+    public List<TransmissionLink> getBeamLinks(@Nonnull BlockPos sourcePos) {
         Map<BlockPos, List<BlockPos>> adjacency = graph.getAdjacency();
-        List<BlockPos> reachable = new ArrayList<>();
+        List<TransmissionLink> links = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         queue.add(sourcePos);
@@ -442,17 +445,14 @@ public class WorldNetworkHandler extends SavedData {
 
         while (!queue.isEmpty()) {
             BlockPos current = queue.poll();
-            for (BlockPos target : adjacency.getOrDefault(current, Collections.emptyList())) {
-                if (visited.add(target)) {
-                    reachable.add(target);
-                    // Continue through transmission nodes so beams draw along the full path
-                    if (graph.hasTransmission(target)) {
-                        queue.add(target);
-                    }
+            for (BlockPos target : adjacency.getOrDefault(current, List.of())) {
+                links.add(new TransmissionLink(current, target));
+                if (graph.hasTransmission(target) && visited.add(target)) {
+                    queue.add(target);
                 }
             }
         }
-        return reachable;
+        return links;
     }
 
     /**
@@ -462,10 +462,10 @@ public class WorldNetworkHandler extends SavedData {
     public void syncAllToPlayer(@Nonnull ServerPlayer player, @Nonnull ServerLevel level) {
         for (BlockPos sourcePos : graph.getSourcePositions()) {
             StarlightGraph.SourceEntry source = graph.getSource(sourcePos);
-            List<BlockPos> reachable = computeReachableTargets(sourcePos);
+            List<TransmissionLink> links = getBeamLinks(sourcePos);
             double starlight = source != null ? resolveSourceProduction(level, sourcePos, source) : 0;
 
-            PktSyncStarlightNetwork pkt = new PktSyncStarlightNetwork(sourcePos, reachable, starlight);
+            PktSyncStarlightNetwork pkt = new PktSyncStarlightNetwork(sourcePos, links, starlight);
             PacketChannel.sendToPlayer(pkt, player);
         }
     }

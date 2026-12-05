@@ -1,12 +1,16 @@
 {
   "type": "astralsorcery:liquid_infusion",
   "input": {
-    "item": "minecraft:glass"
+    "tag": "forge:glass"
   },
   "output": {
     "item": "minecraft:ice",
     "count": 1
   },
   "fluidMbRequired": 100,
-  "craftDuration": 60
+  "craftDuration": 100,
+  "consumeMultiple": false,
+  "copyNBTToOutputs": false,
+  "poolConsumptionChance": 0.1,
+  "acceptChaliceInput": true
 }

@@ -85,13 +85,15 @@ public class DesertShrineStructure extends Structure {
         if (!CommonConfig.CONFIG.generateShrines.get()) {
             return Optional.empty();
         }
-        BlockPos blockPos = new BlockPos(
-                context.chunkPos().getMinBlockX(),
-                startHeight.sample(context.random(),
-                        new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()))
-                        + verticalOffset,
-                context.chunkPos().getMinBlockZ()
-        );
+        int x = context.chunkPos().getMinBlockX() + context.random().nextInt(16);
+        int z = context.chunkPos().getMinBlockZ() + context.random().nextInt(16);
+        int y = projectStartToHeightmap
+                .map(heightmap -> context.chunkGenerator().getBaseHeight(
+                        x, z, heightmap, context.heightAccessor(), context.randomState()))
+                .orElseGet(() -> startHeight.sample(context.random(),
+                        new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor())))
+                + verticalOffset;
+        BlockPos blockPos = new BlockPos(x, y, z);
 
         return JigsawPlacement.addPieces(
                 context,
@@ -100,7 +102,7 @@ public class DesertShrineStructure extends Structure {
                 maxDepth,
                 blockPos,
                 false,
-                projectStartToHeightmap,
+                Optional.empty(),
                 80
         );
     }

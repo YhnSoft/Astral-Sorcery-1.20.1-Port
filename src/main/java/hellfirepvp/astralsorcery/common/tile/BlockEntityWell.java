@@ -1,6 +1,9 @@
 package hellfirepvp.astralsorcery.common.tile;
 
 import hellfirepvp.astralsorcery.common.constellation.world.CelestialHandler;
+import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
+import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
+import hellfirepvp.astralsorcery.common.item.crystal.ItemCrystalBase;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.crafting.recipe.WellLiquefaction;
@@ -40,6 +43,7 @@ import java.util.List;
 public class BlockEntityWell extends BlockEntityTick implements IStarlightReceiver {
 
     private static final int CAPACITY_MB = 2000;
+    private static final double DEFAULT_CATALYST_CHANCE = 0.002;
 
     @Nonnull
     private ItemStack catalystStack = ItemStack.EMPTY;
@@ -116,6 +120,9 @@ public class BlockEntityWell extends BlockEntityTick implements IStarlightReceiv
             return;
         }
 
+        double receivedStarlight = starlightBuffer;
+        starlightBuffer = 0.0;
+
         if (catalystStack.isEmpty()) {
             productionProgress = 0;
             cachedRecipe = null;
@@ -136,18 +143,21 @@ public class BlockEntityWell extends BlockEntityTick implements IStarlightReceiv
         }
 
         // Must have sky access for starlight collection
-        if (!level.canSeeSky(worldPosition.above())) {
+        boolean skyAccess = doesSeeSky(worldPosition.above());
+        if (!skyAccess && receivedStarlight <= 0.0) {
             return;
         }
 
-        // Production rate modified by time of day, weather, and received starlight
-        float distributionFactor = CelestialHandler.getStarlightDistributionFactor(level);
-        double starlightBoost = Math.sqrt(starlightBuffer + 1.0);
-        double ratePerTick = hellfirepvp.astralsorcery.common.data.config.CommonConfig.CONFIG.wellBaseProduction.get()
+        CrystalAttributes attributes = catalystStack.getItem() instanceof ItemCrystalBase
+                ? CrystalAttributes.getCrystalAttributes(catalystStack) : null;
+        int quality = attributes == null ? 1 : Math.max(1, attributes.getTotalTierLevel());
+        float ambientFactor = skyAccess ? CelestialHandler.getStarlightDistributionFactor(level) : 1.0F;
+        double starlightBoost = Math.sqrt(receivedStarlight + (skyAccess ? 1.0 : 0.0));
+        double ratePerTick = CommonConfig.CONFIG.wellBaseProduction.get()
                 * cr.getProductionMultiplier()
-                * distributionFactor
+                * quality
+                * ambientFactor
                 * starlightBoost;
-        starlightBuffer = 0;
 
         if (ratePerTick <= 0) return;
 
@@ -169,13 +179,20 @@ public class BlockEntityWell extends BlockEntityTick implements IStarlightReceiv
                 fractionalFluid = 0;
             }
         }
+        if (getTicksExisted() % 10 == 0) {
+            markForUpdate();
+        } else {
+            setChanged();
+        }
 
-        // Degrade catalyst over time — gated by configurable probability per cycle
-        if (getTicksExisted() % CATALYST_DEGRADE_INTERVAL == 0) {
-            double chance = hellfirepvp.astralsorcery.common.data.config.CommonConfig.CONFIG.wellCatalystConsumptionChance.get();
-            if (level.getRandom().nextFloat() < (float) chance) {
-                degradeCatalyst();
-            }
+        double configuredChance = CommonConfig.CONFIG.wellCatalystConsumptionChance.get();
+        float shatter = cr.getShatterMultiplier();
+        if (shatter > 0.0F) {
+            double chance = configuredChance / DEFAULT_CATALYST_CHANCE / (1.0 + 1000.0 * quality * shatter);
+            if (level.getRandom().nextDouble() < chance) degradeCatalyst();
+        } else if (getTicksExisted() % CATALYST_DEGRADE_INTERVAL == 0
+                && level.getRandom().nextDouble() < configuredChance) {
+            degradeCatalyst();
         }
     }
 
@@ -310,12 +327,14 @@ public class BlockEntityWell extends BlockEntityTick implements IStarlightReceiv
     public void readSaveNBT(@Nonnull CompoundTag compound) {
         super.readSaveNBT(compound);
         this.productionProgress = compound.getDouble("productionProgress");
+        this.fractionalFluid = compound.getDouble("fractionalFluid");
     }
 
     @Override
     public void writeSaveNBT(@Nonnull CompoundTag compound) {
         super.writeSaveNBT(compound);
         compound.putDouble("productionProgress", productionProgress);
+        compound.putDouble("fractionalFluid", fractionalFluid);
     }
 
     /**

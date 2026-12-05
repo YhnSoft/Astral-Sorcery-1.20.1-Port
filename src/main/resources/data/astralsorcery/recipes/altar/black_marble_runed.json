@@ -1,16 +1,27 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 100,
+  "craft_duration": 40,
   "starlight_required": 100,
   "output": {
     "item": "astralsorcery:black_marble_runed",
     "count": 3
   },
   "inputs": [
-    {"item": "astralsorcery:black_marble_raw"},
-    {"item": "astralsorcery:black_marble_chiseled"},
-    {"item": "astralsorcery:black_marble_raw"},
-    {}, {}, {}, {}, {}, {}
+    {},
+    {},
+    {},
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:black_marble_chiseled"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {},
+    {},
+    {}
   ]
 }

@@ -10,5 +10,7 @@
   "fluidMbRequired": 2000,
   "craftDuration": 200,
   "consumeMultiple": true,
-  "copyNBTToOutputs": true
+  "copyNBTToOutputs": true,
+  "poolConsumptionChance": 1.0,
+  "acceptChaliceInput": false
 }

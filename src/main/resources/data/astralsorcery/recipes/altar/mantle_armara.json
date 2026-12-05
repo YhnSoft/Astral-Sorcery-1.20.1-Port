@@ -1,37 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 7700,
+  "craft_duration": 720,
+  "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_armara",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:iron_ingot"},
-    {},
-    {},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "minecraft:iron_ingot"},
-    {"item": "minecraft:leather_chestplate"},
-    {"item": "minecraft:iron_ingot"},
-    {"item": "astralsorcery:resonating_gem"},
-    {},
-    {},
-    {"item": "minecraft:iron_ingot"},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:ingots/iron"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:armara",
+  "relay_inputs": [
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "tag": "forge:leather"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:armara"
+  }
 }

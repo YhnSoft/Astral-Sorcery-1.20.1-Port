@@ -1,22 +1,50 @@
 {
   "type": "astralsorcery:altar_upgrade",
   "altar_type": "attunement",
-  "craft_duration": 400,
-  "starlight_required": 2000,
-  "target_altar_type": "constellation",
+  "craft_duration": 200,
+  "starlight_required": 1400,
   "inputs": [
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"}
-  ]
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    }
+  ],
+  "target_altar_type": "constellation"
 }

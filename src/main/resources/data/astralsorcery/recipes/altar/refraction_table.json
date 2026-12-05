@@ -2,30 +2,62 @@
   "type": "astralsorcery:altar",
   "altar_type": "constellation",
   "craft_duration": 400,
-  "starlight_required": 3500,
+  "starlight_required": 2800,
   "output": {
     "item": "astralsorcery:refraction_table",
     "count": 1
   },
   "inputs": [
-    {"tag": "forge:dyes"},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
     {},
-    {"tag": "forge:dyes"},
-    {"item": "astralsorcery:infused_wood_column"},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "astralsorcery:infused_wood_column"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:black_marble_runed"
+    },
+    {
+      "item": "astralsorcery:black_marble_runed"
+    },
+    {
+      "item": "astralsorcery:black_marble_runed"
+    },
+    {
+      "tag": "forge:dyes"
+    },
+    {
+      "tag": "forge:dyes"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
     {},
-    {"item": "astralsorcery:black_marble_runed"},
-    {"item": "astralsorcery:black_marble_runed"},
-    {"item": "astralsorcery:black_marble_runed"},
     {},
-    {"item": "astralsorcery:marble_runed"},
-    {}, {}, {}
+    {
+      "item": "astralsorcery:infused_wood_column"
+    },
+    {
+      "item": "astralsorcery:infused_wood_column"
+    },
+    {
+      "item": "astralsorcery:infused_wood_column"
+    },
+    {
+      "item": "astralsorcery:infused_wood_column"
+    },
+    {},
+    {}
   ]
 }

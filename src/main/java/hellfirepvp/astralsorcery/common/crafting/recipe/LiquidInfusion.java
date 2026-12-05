@@ -3,10 +3,12 @@ package hellfirepvp.astralsorcery.common.crafting.recipe;
 import com.google.gson.JsonObject;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
+import hellfirepvp.astralsorcery.common.data.research.ProgressionTier;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -24,7 +26,7 @@ import javax.annotation.Nullable;
  *
  * <p>1.16 -> 1.20 changes: same as WellLiquefaction.</p>
  */
-public class LiquidInfusion implements Recipe<Container> {
+public class LiquidInfusion implements Recipe<Container>, GatedRecipe.Progression {
 
     @Nonnull
     private final ResourceLocation id;
@@ -38,11 +40,13 @@ public class LiquidInfusion implements Recipe<Container> {
     private final ResourceLocation requiredConstellation;
     private final boolean consumeMultiple;
     private final boolean copyNBTToOutputs;
+    private final float poolConsumptionChance;
+    private final boolean acceptChaliceInput;
 
     public LiquidInfusion(@Nonnull ResourceLocation id, @Nonnull Ingredient inputItem,
                           @Nonnull ItemStack output, int fluidMbRequired, int craftDuration,
                           @Nullable ResourceLocation requiredConstellation, boolean consumeMultiple,
-                          boolean copyNBTToOutputs) {
+                          boolean copyNBTToOutputs, float poolConsumptionChance, boolean acceptChaliceInput) {
         this.id = id;
         this.inputItem = inputItem;
         this.output = output;
@@ -51,6 +55,8 @@ public class LiquidInfusion implements Recipe<Container> {
         this.requiredConstellation = requiredConstellation;
         this.consumeMultiple = consumeMultiple;
         this.copyNBTToOutputs = copyNBTToOutputs;
+        this.poolConsumptionChance = Mth.clamp(poolConsumptionChance, 0.0F, 1.0F);
+        this.acceptChaliceInput = acceptChaliceInput;
     }
 
     @Nonnull
@@ -82,6 +88,20 @@ public class LiquidInfusion implements Recipe<Container> {
 
     public boolean doesCopyNBTToOutputs() {
         return copyNBTToOutputs;
+    }
+
+    public float getPoolConsumptionChance() {
+        return poolConsumptionChance;
+    }
+
+    public boolean acceptsChaliceInput() {
+        return acceptChaliceInput;
+    }
+
+    @Nonnull
+    @Override
+    public ProgressionTier getRequiredProgression() {
+        return ProgressionTier.CONSTELLATION_CRAFT;
     }
 
     public boolean matches(@Nonnull ItemStack stack) {
@@ -142,7 +162,10 @@ public class LiquidInfusion implements Recipe<Container> {
                     : null;
             boolean multi = GsonHelper.getAsBoolean(json, "consumeMultiple", false);
             boolean copyNBT = GsonHelper.getAsBoolean(json, "copyNBTToOutputs", false);
-            return new LiquidInfusion(id, input, output, fluidMb, duration, constellation, multi, copyNBT);
+            float poolChance = GsonHelper.getAsFloat(json, "poolConsumptionChance", 1.0F);
+            boolean acceptChalice = GsonHelper.getAsBoolean(json, "acceptChaliceInput", true);
+            return new LiquidInfusion(id, input, output, fluidMb, duration, constellation, multi, copyNBT,
+                    poolChance, acceptChalice);
         }
 
         @Nullable
@@ -155,7 +178,10 @@ public class LiquidInfusion implements Recipe<Container> {
             ResourceLocation constellation = buf.readBoolean() ? buf.readResourceLocation() : null;
             boolean multi = buf.readBoolean();
             boolean copyNBT = buf.readBoolean();
-            return new LiquidInfusion(id, input, output, fluidMb, duration, constellation, multi, copyNBT);
+            float poolChance = buf.readFloat();
+            boolean acceptChalice = buf.readBoolean();
+            return new LiquidInfusion(id, input, output, fluidMb, duration, constellation, multi, copyNBT,
+                    poolChance, acceptChalice);
         }
 
         @Override
@@ -173,6 +199,8 @@ public class LiquidInfusion implements Recipe<Container> {
             }
             buf.writeBoolean(recipe.consumeMultiple);
             buf.writeBoolean(recipe.copyNBTToOutputs);
+            buf.writeFloat(recipe.poolConsumptionChance);
+            buf.writeBoolean(recipe.acceptChaliceInput);
         }
     }
 }

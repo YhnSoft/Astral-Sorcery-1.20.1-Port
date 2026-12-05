@@ -79,17 +79,21 @@ public class ContainerAltarBase extends AbstractContainerMenu {
         // Add altar crafting slots
         addAltarSlots();
 
+        boolean expandedAltar = altar.getActiveSlotCount() > 9;
+        int inventoryX = expandedAltar ? 48 : 8;
+        int inventoryY = expandedAltar ? 120 : 84;
         // Add player inventory (3 rows of 9)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInv, col + row * 9 + 9,
-                        8 + col * 18, 84 + row * 18));
+                        inventoryX + col * 18, inventoryY + row * 18));
             }
         }
 
         // Add player hotbar (1 row of 9)
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInv, col, inventoryX + col * 18,
+                    expandedAltar ? 178 : 142));
         }
     }
 
@@ -102,15 +106,12 @@ public class ContainerAltarBase extends AbstractContainerMenu {
      */
     protected void addAltarSlots() {
         int activeSlots = altar.getActiveSlotCount();
-        // Default 3x3 grid (Discovery tier) — subclasses override for larger grids
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                int slotIndex = col + row * 3;
-                if (slotIndex < activeSlots) {
-                    this.addSlot(new SlotItemHandler(altar.getInventory(), slotIndex,
-                            30 + col * 18, 17 + row * 18));
-                }
-            }
+        for (int slot = 0; slot < activeSlots; slot++) {
+            int x = AltarSlotLayout.column(slot);
+            int y = AltarSlotLayout.row(slot);
+            this.addSlot(new SlotItemHandler(altar.getInventory(), slot,
+                    activeSlots > 9 ? 84 + x * 18 : 44 + x * 18,
+                    activeSlots > 9 ? 11 + y * 18 : -7 + y * 18));
         }
     }
 

@@ -1,21 +1,35 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 80,
-  "starlight_required": 100,
+  "craft_duration": 100,
+  "starlight_required": 200,
   "output": {
     "item": "astralsorcery:hand_telescope",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:glass_lens"},
-    {},
-    {"tag": "minecraft:planks"},
-    {"item": "minecraft:gold_ingot"},
-    {"tag": "minecraft:planks"},
-    {},
-    {"tag": "minecraft:planks"},
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "forge:rods/wooden"
+    },
     {}
   ]
 }

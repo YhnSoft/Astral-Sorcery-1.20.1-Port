@@ -1,12 +1,16 @@
 {
   "type": "astralsorcery:liquid_infusion",
   "input": {
-    "item": "minecraft:ender_pearl"
+    "tag": "forge:ender_pearls"
   },
   "output": {
     "item": "minecraft:ender_eye",
     "count": 1
   },
   "fluidMbRequired": 200,
-  "craftDuration": 80
+  "craftDuration": 100,
+  "consumeMultiple": false,
+  "copyNBTToOutputs": false,
+  "poolConsumptionChance": 0.1,
+  "acceptChaliceInput": true
 }

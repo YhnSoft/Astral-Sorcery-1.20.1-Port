@@ -1,33 +1,80 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "constellation",
-  "craft_duration": 300,
-  "starlight_required": 2400,
+  "altar_type": "radiance",
+  "craft_duration": 600,
+  "starlight_required": 4000,
   "output": {
     "item": "astralsorcery:chalice",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {},
-    {"item": "minecraft:gold_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:gold_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
     {},
     {},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
     {},
     {},
     {},
     {},
-    {}
+    {},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {},
+    {},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    }
   ]
 }

@@ -1,21 +1,31 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 80,
-  "starlight_required": 100,
+  "craft_duration": 100,
+  "starlight_required": 200,
   "output": {
     "item": "astralsorcery:glass_lens",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
-    {"item": "minecraft:glass_pane"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:glass_pane"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
-    {"item": "minecraft:glass_pane"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {}
   ]
 }

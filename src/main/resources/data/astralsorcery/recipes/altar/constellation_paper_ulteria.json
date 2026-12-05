@@ -1,37 +1,73 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 300,
-  "starlight_required": 3840,
+  "craft_duration": 420,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:constellation_paper",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:feather"},
-    {},
-    {},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {},
-    {"item": "minecraft:black_dye"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    }
+  ],
+  "relay_inputs": [
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "forge:leather"
+    },
+    {
+      "tag": "forge:gems/diamond"
+    },
+    {
+      "tag": "forge:rods/blaze"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base",
+  "options": {
+    "constellation": "astralsorcery:ulteria"
+  }
 }

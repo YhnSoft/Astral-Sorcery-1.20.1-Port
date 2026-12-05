@@ -1,30 +1,82 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "constellation",
+  "altar_type": "radiance",
   "craft_duration": 600,
-  "starlight_required": 4000,
-  "output": {"item": "astralsorcery:fountain_prime_vortex", "count": 1},
+  "starlight_required": 5600,
+  "output": {
+    "item": "astralsorcery:fountain_prime_vortex",
+    "count": 1
+  },
   "inputs": [
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
-    {"item": "astralsorcery:celestial_crystal"},
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:stardust"}
+    {},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {},
+    {},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {}
+  ],
+  "focus_constellation": "astralsorcery:vicio",
+  "relay_inputs": [
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

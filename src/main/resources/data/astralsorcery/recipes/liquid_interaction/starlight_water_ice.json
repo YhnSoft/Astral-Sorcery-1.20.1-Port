@@ -8,9 +8,11 @@
     "fluid": "minecraft:water",
     "amount": 10
   },
-  "weight": 2.0,
+  "consumeChance1": 1.0,
+  "consumeChance2": 1.0,
+  "weight": 1,
   "output": {
-    "item": "minecraft:packed_ice",
+    "item": "minecraft:ice",
     "count": 1
   }
 }

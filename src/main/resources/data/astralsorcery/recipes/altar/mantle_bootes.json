@@ -1,55 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 600,
+  "craft_duration": 720,
   "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_bootes",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
-    {},
     {
-      "item": "astralsorcery:stardust"
+      "tag": "forge:crops/wheat"
     },
     {},
-    {},
-    {},
     {
-      "item": "minecraft:wheat"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "forge:crops/wheat"
     },
     {
-      "item": "minecraft:wheat"
+      "item": "astralsorcery:mantle"
     },
     {
-      "item": "minecraft:leather_chestplate"
-    },
-    {
-      "item": "minecraft:wheat"
-    },
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "forge:crops/wheat"
     },
     {},
-    {},
     {
-      "item": "minecraft:wheat"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:stardust"
+      "tag": "forge:crops/wheat"
     },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:bootes",
+  "relay_inputs": [
+    {
+      "tag": "forge:crops/wheat"
+    },
+    {
+      "tag": "forge:bones"
+    },
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "tag": "forge:leather"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:bootes"
+  }
 }

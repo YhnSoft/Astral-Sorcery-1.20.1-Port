@@ -4,6 +4,7 @@
 package hellfirepvp.astralsorcery.common.constellation.mantle;
 
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.MantleEffectAevitas;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.MantleEffectArmara;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.MantleEffectBootes;
@@ -19,10 +20,12 @@ import hellfirepvp.astralsorcery.common.constellation.mantle.effect.MantleEffect
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Objects;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
@@ -72,8 +75,9 @@ public final class MantleEffectRegistry {
      * ItemMantle item instance. Used by EventHandlerMantleTick.
      */
     @Nullable
-    public static MantleEffect getEffectForItem(@Nullable ItemMantle mantle) {
-        if (mantle == null) return null;
-        return REGISTRY.get(mantle.getConstellation());
+    public static MantleEffect getEffectForItem(@Nonnull ItemStack stack) {
+        if (!(stack.getItem() instanceof ItemMantle mantle)) return null;
+        IConstellation constellation = mantle.getConstellation(stack);
+        return constellation == null ? null : REGISTRY.get(constellation.getRegistryName());
     }
 }

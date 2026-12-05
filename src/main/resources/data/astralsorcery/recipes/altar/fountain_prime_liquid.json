@@ -1,30 +1,83 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "constellation",
+  "altar_type": "radiance",
   "craft_duration": 600,
-  "starlight_required": 4000,
-  "output": {"item": "astralsorcery:fountain_prime_liquid", "count": 1},
+  "starlight_required": 5600,
+  "output": {
+    "item": "astralsorcery:fountain_prime_liquid",
+    "count": 1
+  },
   "inputs": [
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "tag": "forge:ingots/gold"
+    },
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
     {},
-    {"item": "astralsorcery:celestial_crystal"},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"}
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:glass_lens"
+    }
+  ],
+  "focus_constellation": "astralsorcery:octans",
+  "relay_inputs": [
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

@@ -1,55 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 600,
+  "craft_duration": 720,
   "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_pelotrio",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
-    {},
     {
-      "item": "astralsorcery:stardust"
+      "item": "minecraft:rotten_flesh"
     },
     {},
-    {},
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
     {},
     {
       "item": "minecraft:rotten_flesh"
     },
     {},
     {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
     {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "astralsorcery:stardust"
     },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:pelotrio",
+  "relay_inputs": [
     {
       "item": "minecraft:rotten_flesh"
     },
     {
-      "item": "minecraft:leather_chestplate"
+      "item": "minecraft:blaze_powder"
     },
     {
-      "item": "minecraft:rotten_flesh"
+      "item": "minecraft:apple"
     },
     {
-      "item": "astralsorcery:resonating_gem"
-    },
-    {},
-    {},
-    {
-      "item": "minecraft:rotten_flesh"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:stardust"
-    },
-    {},
-    {},
-    {},
-    {},
-    {}
-  ]
+      "tag": "forge:eggs"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:pelotrio"
+  }
 }

@@ -108,7 +108,7 @@ public final class PerkTree {
 
     @Nullable
     public static AbstractPerk getPerk(@Nonnull ResourceLocation key) {
-        return PERKS.get(key);
+        return PERKS.get(ReferencePerkTreeData.canonicalize(key));
     }
 
     @Nonnull
@@ -124,7 +124,7 @@ public final class PerkTree {
     @Nonnull
     public static Set<ResourceLocation> getAdjacentKeys(@Nonnull ResourceLocation perkKey) {
         return Collections.unmodifiableSet(
-                CONNECTIONS.getOrDefault(perkKey, Collections.emptySet()));
+                CONNECTIONS.getOrDefault(ReferencePerkTreeData.canonicalize(perkKey), Collections.emptySet()));
     }
 
     /**
@@ -166,7 +166,7 @@ public final class PerkTree {
     }
 
     public static boolean isRegistered(@Nonnull ResourceLocation key) {
-        return PERKS.containsKey(key);
+        return PERKS.containsKey(ReferencePerkTreeData.canonicalize(key));
     }
 
     public static int size() {

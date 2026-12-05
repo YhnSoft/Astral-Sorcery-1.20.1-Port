@@ -1,7 +1,7 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
-  "craft_duration": 300,
+  "craft_duration": 200,
   "starlight_required": 1200,
   "output": {
     "item": "astralsorcery:blink_wand",
@@ -9,17 +9,31 @@
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:ender_pearls"
+    },
+    {},
+    {
+      "tag": "forge:ender_pearls"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "forge:gems/diamond"
+    },
     {},
     {},
     {},
-    {"item": "minecraft:ender_pearl"},
-    {},
-    {},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {"item": "minecraft:diamond"},
-    {},
-    {"item": "astralsorcery:marble_runed"}
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {}
   ]
 }

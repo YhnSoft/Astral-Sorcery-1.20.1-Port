@@ -46,9 +46,24 @@ public final class PerkAttributeTypesAS {
     public static PerkAttributeType ATTR_TYPE_ALL_ELEMENTAL_RESIST;
     public static PerkAttributeType ATTR_TYPE_MINING_SPEED;
     public static PerkAttributeType ATTR_TYPE_EXPERIENCE;
+    public static PerkAttributeType ATTR_TYPE_PERK_EXPERIENCE;
     public static PerkAttributeType ATTR_TYPE_LIFE_STEAL;
     public static PerkAttributeType ATTR_TYPE_STARLIGHT_COLLECTION;
     public static PerkAttributeType ATTR_TYPE_PERK_EFFECT;
+    public static PerkAttributeType ATTR_TYPE_PROJECTILE_DAMAGE;
+    public static PerkAttributeType ATTR_TYPE_DODGE;
+    public static PerkAttributeType ATTR_TYPE_LIFE_RECOVERY;
+    public static PerkAttributeType ATTR_TYPE_LUCK;
+    public static PerkAttributeType ATTR_TYPE_PROJECTILE_SPEED;
+    public static PerkAttributeType ATTR_TYPE_THORNS;
+    public static PerkAttributeType ATTR_TYPE_RANGED_THORNS;
+    public static PerkAttributeType ATTR_TYPE_COOLDOWN_REDUCTION;
+    public static PerkAttributeType ATTR_TYPE_ENCHANTMENT_EFFECT;
+    public static PerkAttributeType ATTR_TYPE_RAMPAGE_DURATION;
+    public static PerkAttributeType ATTR_TYPE_BLEED_CHANCE;
+    public static PerkAttributeType ATTR_TYPE_BLEED_DURATION;
+    public static PerkAttributeType ATTR_TYPE_BLEED_STACKS;
+    public static PerkAttributeType ATTR_TYPE_ARC_CHAINS;
 
     // ---- Alignment charge types ----
 
@@ -130,6 +145,9 @@ public final class PerkAttributeTypesAS {
                 new PerkAttributeType(
                         AstralSorcery.key("perk.attr.experience")));
 
+        ATTR_TYPE_PERK_EXPERIENCE = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.perk_experience")));
+
         ATTR_TYPE_LIFE_STEAL = AttributeTypeRegistry.register(
                 new PerkAttributeType(
                         AstralSorcery.key("perk.attr.life_steal")));
@@ -141,6 +159,36 @@ public final class PerkAttributeTypesAS {
         ATTR_TYPE_PERK_EFFECT = AttributeTypeRegistry.register(
                 new PerkAttributeType(
                         AstralSorcery.key("perk.attr.perk_effect")));
+
+        ATTR_TYPE_PROJECTILE_DAMAGE = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.projectile_damage")));
+        ATTR_TYPE_DODGE = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.dodge")));
+        ATTR_TYPE_LIFE_RECOVERY = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.life_recovery")));
+        ATTR_TYPE_LUCK = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.luck"),
+                        () -> Attributes.LUCK, false));
+        ATTR_TYPE_PROJECTILE_SPEED = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.projectile_speed")));
+        ATTR_TYPE_THORNS = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.thorns")));
+        ATTR_TYPE_RANGED_THORNS = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.ranged_thorns")));
+        ATTR_TYPE_COOLDOWN_REDUCTION = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.cooldown_reduction")));
+        ATTR_TYPE_ENCHANTMENT_EFFECT = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.enchantment_effect")));
+        ATTR_TYPE_RAMPAGE_DURATION = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.rampage_duration")));
+        ATTR_TYPE_BLEED_CHANCE = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.bleed_chance")));
+        ATTR_TYPE_BLEED_DURATION = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.bleed_duration")));
+        ATTR_TYPE_BLEED_STACKS = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.bleed_stacks")));
+        ATTR_TYPE_ARC_CHAINS = AttributeTypeRegistry.register(
+                new PerkAttributeType(AstralSorcery.key("perk.attr.arc_chains")));
 
         ATTR_TYPE_ALIGNMENT_CHARGE_MAX = AttributeTypeRegistry.register(
                 new PerkAttributeType(
@@ -154,11 +202,14 @@ public final class PerkAttributeTypesAS {
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_CRIT_CHANCE.getKey(),             0.0, 0.75);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_CRIT_MULTIPLIER.getKey(),         1.0, 4.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_ALL_ELEMENTAL_RESIST.getKey(),    0.0, 0.60);
-        PerkAttributeLimiter.registerLimit(ATTR_TYPE_LIFE_STEAL.getKey(),              0.0, 0.20);
+        PerkAttributeLimiter.registerLimit(ATTR_TYPE_LIFE_STEAL.getKey(),              0.0, 20.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_MINING_SPEED.getKey(),            0.0, 5.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_EXPERIENCE.getKey(),              0.0, 3.0);
+        PerkAttributeLimiter.registerLimit(ATTR_TYPE_PERK_EXPERIENCE.getKey(),         0.0, 3.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_STARLIGHT_COLLECTION.getKey(),    0.0, 3.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_PERK_EFFECT.getKey(),             0.1, 3.0);
+        PerkAttributeLimiter.registerLimit(ATTR_TYPE_DODGE.getKey(),                   0.0, 75.0);
+        PerkAttributeLimiter.registerLimit(ATTR_TYPE_COOLDOWN_REDUCTION.getKey(),      0.0, 0.8);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_ALIGNMENT_CHARGE_MAX.getKey(),    0.0, 10.0);
         PerkAttributeLimiter.registerLimit(ATTR_TYPE_ALIGNMENT_CHARGE_REGEN.getKey(), 0.0, 5.0);
     }

@@ -111,8 +111,7 @@ public class PatternBlockArray {
     public boolean matches(@Nonnull Level level, @Nonnull BlockPos origin) {
         for (Map.Entry<BlockPos, MatchableState> entry : this.pattern.entrySet()) {
             BlockPos worldPos = origin.offset(entry.getKey());
-            BlockState worldState = level.getBlockState(worldPos);
-            if (!entry.getValue().matches(worldState)) {
+            if (!level.hasChunkAt(worldPos) || !entry.getValue().matches(level.getBlockState(worldPos))) {
                 return false;
             }
         }

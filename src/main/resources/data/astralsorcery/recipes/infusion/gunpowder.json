@@ -1,12 +1,16 @@
 {
   "type": "astralsorcery:liquid_infusion",
   "input": {
-    "item": "minecraft:redstone"
+    "tag": "forge:dusts/redstone"
   },
   "output": {
     "item": "minecraft:gunpowder",
     "count": 1
   },
   "fluidMbRequired": 80,
-  "craftDuration": 50
+  "craftDuration": 100,
+  "consumeMultiple": false,
+  "copyNBTToOutputs": false,
+  "poolConsumptionChance": 0.1,
+  "acceptChaliceInput": true
 }

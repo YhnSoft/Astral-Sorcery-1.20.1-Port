@@ -9,6 +9,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import hellfirepvp.astralsorcery.common.lib.BlockEntityTypesAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
 import hellfirepvp.astralsorcery.common.tile.base.BlockEntityTick;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -132,15 +133,18 @@ public class BlockEntityGateway extends BlockEntityTick implements IStarlightRec
 
     /**
      * Validates the gateway multiblock structure.
-     * Requires open sky and 4 AS marble blocks at cardinal positions.
+     * Requires open sky. Retains support for the smaller pattern used by existing port worlds.
      */
-    private boolean validateStructure() {
+    public boolean validateStructure() {
         Level level = getLevel();
         if (level == null) return false;
 
         // Must have open sky above for starlight reception
-        if (!level.canSeeSky(worldPosition.above())) {
+        if (!doesSeeSky(worldPosition.above())) {
             return false;
+        }
+        if (StructuresAS.getGateway().matches(level, worldPosition)) {
+            return true;
         }
 
         // Check for the 4 AS marble pillars at cardinal positions

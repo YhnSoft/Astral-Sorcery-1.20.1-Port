@@ -7,6 +7,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingConstellationUtils;
 import hellfirepvp.astralsorcery.common.block.tile.BlockAltar;
 import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+import hellfirepvp.astralsorcery.common.container.AltarSlotLayout;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.data.research.ResearchNode;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,13 +26,9 @@ import java.util.List;
  * Shows the grid texture, all input ingredients, the output item,
  * and optionally the required focus constellation.
  *
- * <p>1.16 → 1.20: MatrixStack → GuiGraphics; getFocusConstellation now returns
- * ResourceLocation; relay inputs removed (not in port's recipe model).</p>
  */
 @OnlyIn(Dist.CLIENT)
 public class RenderPageAltarRecipe extends RenderPageRecipeTemplate {
-
-    private static final int GRID_SIZE = 3;
 
     private final SimpleAltarRecipe recipe;
     private final AbstractRenderableTexture gridTexture;
@@ -72,22 +69,23 @@ public class RenderPageAltarRecipe extends RenderPageRecipeTemplate {
             }
         }
 
-        // Input ingredients in 3×3 grid
         NonNullList<Ingredient> inputs = recipe.getIngredients();
-        int expectedSlots = recipe.getExpectedSlotCount();
-        int cols = Math.min(GRID_SIZE, expectedSlots);
-        int rows = (expectedSlots + cols - 1) / cols;
+        int slotCount = Math.min(inputs.size(), recipe.getExpectedSlotCount());
+        for (int slot = 0; slot < slotCount; slot++) {
+            Ingredient ingredient = inputs.get(slot);
+            if (ingredient.isEmpty()) continue;
+            int x = ox + 30 + 25 * AltarSlotLayout.column(slot);
+            int y = oy + 78 + 25 * AltarSlotLayout.row(slot);
+            renderIngredientAt(graphics, x, y, 1.1f, slot * 20L, ingredient);
+        }
 
-        float startX = ox + 30;
-        float startY = oy + 78;
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < cols; col++) {
-                int idx = col + row * cols;
-                if (idx >= inputs.size()) break;
-                Ingredient ing = inputs.get(idx);
-                if (ing.isEmpty()) continue;
-                renderIngredientAt(graphics, startX + col * 25, startY + row * 25, 1.1f, idx * 20L, ing);
-            }
+        List<Ingredient> relayInputs = recipe.getRelayInputs();
+        double phase = Math.PI + 2 * Math.PI * (ClientScheduler.getClientTick() % 3000) / 3000;
+        for (int i = 0; i < relayInputs.size(); i++) {
+            double angle = phase + 2 * Math.PI * i / relayInputs.size();
+            float x = ox + 80 + 75 * (float) Math.sin(angle);
+            float y = oy + 128 + 75 * (float) Math.cos(angle);
+            renderIngredientAt(graphics, x, y, 1.0f, i * 20L, relayInputs.get(i));
         }
     }
 

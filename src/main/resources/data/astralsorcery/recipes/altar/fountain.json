@@ -2,32 +2,90 @@
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
   "craft_duration": 600,
-  "starlight_required": 4800,
+  "starlight_required": 4000,
   "output": {
     "item": "astralsorcery:fountain",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"},
-    {"item": "astralsorcery:rock_crystal"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
     {},
-    {"item": "astralsorcery:rock_crystal"},
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
     {},
-    {"item": "astralsorcery:starmetal_ingot"},
+    {},
+    {},
+    {},
+    {
+      "item": "astralsorcery:black_marble_raw"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
+    {
+      "item": "astralsorcery:infused_wood_planks"
+    },
     {}
+  ],
+  "relay_inputs": [
+    {
+      "tag": "forge:gems/aquamarine"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:gems/aquamarine"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

@@ -1,25 +1,43 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
-  "craft_duration": 300,
+  "craft_duration": 200,
   "starlight_required": 1400,
   "output": {
     "item": "astralsorcery:knowledge_share",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:illumination_powder"},
     {},
-    {"item": "astralsorcery:illumination_powder"},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:parchment"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
-    {"item": "astralsorcery:illumination_powder"},
+    {
+      "tag": "forge:dyes/black"
+    },
     {},
-    {"item": "astralsorcery:illumination_powder"},
-    {"item": "minecraft:feather"},
-    {"item": "astralsorcery:parchment"},
-    {"item": "minecraft:black_dye"},
-    {}
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    }
   ]
 }

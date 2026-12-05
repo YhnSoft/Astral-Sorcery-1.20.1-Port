@@ -1,25 +1,100 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 300,
-  "starlight_required": 1200,
+  "altar_type": "radiance",
+  "craft_duration": 600,
+  "starlight_required": 3200,
   "output": {
     "item": "astralsorcery:observatory",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"tag": "minecraft:planks"},
-    {"item": "minecraft:gold_ingot"},
-    {"tag": "minecraft:planks"},
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:infused_glass"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
     {},
     {},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
     {},
-    {}
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {},
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {},
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    }
+  ],
+  "focus_constellation": "astralsorcery:lucerna",
+  "relay_inputs": [
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

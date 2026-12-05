@@ -2,15 +2,18 @@ package hellfirepvp.astralsorcery.common.tile;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInfusion;
+import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktParticleEvent;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.lib.BlockEntityTypesAS;
+import hellfirepvp.astralsorcery.common.lib.FluidsAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.starlight.IStarlightReceiver;
 import hellfirepvp.astralsorcery.common.starlight.StarlightNetworkHelper;
 import hellfirepvp.astralsorcery.client.util.sound.PositionedLoopSound;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
 import hellfirepvp.astralsorcery.common.tile.base.BlockEntityTick;
 import hellfirepvp.astralsorcery.client.util.sound.ClientSoundHelper;
 import hellfirepvp.astralsorcery.common.util.tile.PrecisionSingleFluidTank;
@@ -21,10 +24,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -34,6 +40,7 @@ import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,6 +59,12 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
     private static final int SLOT_COUNT = 1;
     private static final int CAPACITY_MB = 4000;
     private static final double MAX_STARLIGHT_PER_TICK = 300.0;
+    private static final int CHALICE_RANGE = 8;
+    private static final List<BlockPos> POOL_OFFSETS = List.of(
+            new BlockPos(-1, -1, -2), new BlockPos(0, -1, -2), new BlockPos(1, -1, -2),
+            new BlockPos(-1, -1, 2), new BlockPos(0, -1, 2), new BlockPos(1, -1, 2),
+            new BlockPos(-2, -1, -1), new BlockPos(-2, -1, 0), new BlockPos(-2, -1, 1),
+            new BlockPos(2, -1, -1), new BlockPos(2, -1, 0), new BlockPos(2, -1, 1));
 
     @Nonnull
     private final TileInventory inventory;
@@ -63,10 +76,16 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
     private int recipeTick = 0;
     private int craftingProgress = 0;
+    private int scaledFluidRequired = 0;
+    private int fluidSpent = 0;
+    private boolean usesWorldPool = false;
     private boolean structureValid = false;
 
     @Nullable
     private ResourceLocation activeRecipeId = null;
+    @Nullable
+    private ResourceLocation receivedConstellation;
+    private long constellationTick = Long.MIN_VALUE;
     private boolean registeredInNetwork = false;
 
     @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
@@ -74,7 +93,12 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
     public BlockEntityInfuser(@Nonnull BlockPos pos, @Nonnull BlockState state) {
         super(BlockEntityTypesAS.INFUSER.get(), pos, state);
-        this.inventory = new TileInventory(this, () -> SLOT_COUNT);
+        this.inventory = new TileInventory(this, () -> SLOT_COUNT) {
+            @Override
+            public int getSlotLimit(int slot) {
+                return 1;
+            }
+        };
         this.itemCap = LazyOptional.of(() -> inventory);
         this.tank = new PrecisionSingleFluidTank(CAPACITY_MB);
         this.fluidCap = LazyOptional.of(() -> new TankWrapper(tank));
@@ -96,7 +120,11 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
     @Override
     public void receiveStarlight(double amount, @Nullable ResourceLocation constellation) {
-        setChanged();
+        Level level = getLevel();
+        if (level != null && amount > 0.0) {
+            receivedConstellation = constellation;
+            constellationTick = level.getGameTime();
+        }
     }
 
     @Override
@@ -118,9 +146,6 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
     /** Structure check interval (ticks). */
     private static final int STRUCTURE_CHECK_INTERVAL = 40;
-
-    /** Liquid starlight consumed per infusion tick. */
-    private static final int FLUID_DRAIN_PER_TICK = 2;
 
     /** Recipe scan interval when idle (ticks). */
     private static final int RECIPE_SCAN_INTERVAL = 10;
@@ -152,14 +177,23 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         }
 
         // Pull liquid starlight from adjacent chalice when tank is below 50%
-        if (tank.getFluidAmount() < tank.getCapacity() / 2 && getTicksExisted() % 20 == 0) {
+        if (!usesWorldPool && tank.getFluidAmount() < tank.getCapacity() / 2 && getTicksExisted() % 20 == 0
+                && (activeRecipeId != null || !hasFilledPool(level))) {
             pullFromAdjacentChalice(level);
         }
 
         // Active infusion in progress
-        if (activeRecipeId != null && cachedRecipe != null) {
+        if (activeRecipeId != null) {
+            if (cachedRecipe == null) {
+                if (!(level.getRecipeManager().byKey(activeRecipeId).orElse(null) instanceof LiquidInfusion recipe)
+                        || recipeTick <= 0) {
+                    abortInfusion();
+                    return;
+                }
+                cachedRecipe = recipe;
+            }
             tickInfusion(level);
-        } else if (getTicksExisted() % RECIPE_SCAN_INTERVAL == 0) {
+        } else if (getTicksExisted() % RECIPE_SCAN_INTERVAL == 0 && !hasFilledPool(level)) {
             // Scan for matching recipe
             tryFindInfusionRecipe(level);
         }
@@ -170,19 +204,21 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
             BlockEntity adj = level.getBlockEntity(worldPosition.relative(dir));
             if (!(adj instanceof BlockEntityChalice chalice)) continue;
             FluidStack available = chalice.getTank().drain(500, IFluidHandler.FluidAction.SIMULATE);
-            if (available.isEmpty()) continue;
+            if (!isLiquidStarlight(available)) continue;
             int fillable = tank.fill(available, IFluidHandler.FluidAction.SIMULATE);
             if (fillable <= 0) continue;
             FluidStack toMove = new FluidStack(available.getFluid(), Math.min(fillable, available.getAmount()));
             chalice.getTank().drain(toMove, IFluidHandler.FluidAction.EXECUTE);
             tank.fill(toMove, IFluidHandler.FluidAction.EXECUTE);
+            chalice.markForUpdate();
+            markForUpdate();
             return;
         }
     }
 
     @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private void doInfuserSound() {
-        boolean crafting = activeRecipeId != null && cachedRecipe != null;
+        boolean crafting = activeRecipeId != null;
         if (ClientSoundHelper.getSoundVolume(SoundSource.BLOCKS) <= 0) {
             clientCraftSound = null;
             return;
@@ -193,7 +229,7 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
                 clientCraftSound = ClientSoundHelper.playSoundLoopFadeInClient(
                         SoundsAS.INFUSER_CRAFT_LOOP.get(), SoundSource.BLOCKS, center, 0.5F, 1F, false,
                         s -> isRemoved() || ClientSoundHelper.getSoundVolume(SoundSource.BLOCKS) <= 0
-                                || activeRecipeId == null || cachedRecipe == null)
+                                || activeRecipeId == null)
                         .setFadeInTicks(30).setFadeOutTicks(15);
             }
         } else {
@@ -219,24 +255,39 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
             return;
         }
 
-        // Drain liquid starlight from tank (unless config says not to consume)
-        boolean consumesLiquid = hellfirepvp.astralsorcery.common.data.config.CommonConfig.CONFIG.infusionConsumesLiquid.get();
-        if (consumesLiquid) {
-            FluidStack drained = tank.drain(FLUID_DRAIN_PER_TICK, IFluidHandler.FluidAction.SIMULATE);
-            if (drained.isEmpty() || drained.getAmount() < FLUID_DRAIN_PER_TICK) {
-                // Stall — not enough fluid, but don't abort (more may arrive)
+        if (!hasRequiredConstellation(cr, level)) return;
+
+        if (usesWorldPool) {
+            if (!hasFilledPool(level)) {
+                abortInfusion();
                 return;
             }
-            tank.drain(FLUID_DRAIN_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
-        } else if (tank.getFluid().isEmpty()) {
-            return; // Still require fluid to be present, just not consumed
+        } else if (!chargeBasinForTick()) {
+            return;
         }
 
         craftingProgress++;
 
         if (craftingProgress >= recipeTick) {
             completeInfusion(level);
+        } else if (craftingProgress % 10 == 0) {
+            markForUpdate();
+        } else {
+            setChanged();
         }
+    }
+
+    private boolean chargeBasinForTick() {
+        FluidStack stored = tank.getFluid();
+        if (!CommonConfig.CONFIG.infusionConsumesLiquid.get()) return isLiquidStarlight(stored);
+
+        int expectedSpent = (int) ((long) scaledFluidRequired * (craftingProgress + 1) / recipeTick);
+        int due = Math.max(0, expectedSpent - fluidSpent);
+        if (due == 0) return true;
+        if (!isLiquidStarlight(stored) || stored.getAmount() < due) return false;
+        tank.drain(due, IFluidHandler.FluidAction.EXECUTE);
+        fluidSpent += due;
+        return true;
     }
 
     /**
@@ -247,19 +298,106 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         if (input.isEmpty()) return;
 
         FluidStack stored = tank.getFluid();
-        if (stored.isEmpty()) return;
+        if (!isLiquidStarlight(stored)) return;
 
         List<LiquidInfusion> allRecipes = level.getRecipeManager()
                 .getAllRecipesFor(RecipeTypesAS.LIQUID_INFUSION.get());
 
-        double costMult = hellfirepvp.astralsorcery.common.data.config.CommonConfig.CONFIG.infusionCostMultiplier.get();
+        double costMult = CommonConfig.CONFIG.infusionCostMultiplier.get();
         for (LiquidInfusion recipe : allRecipes) {
-            if (recipe.getInputItem().test(input)) {
+            if (recipe.getInputItem().test(input) && hasRequiredConstellation(recipe, level)) {
                 int required = (int) Math.ceil(recipe.getFluidMbRequired() * costMult);
-                if (stored.getAmount() >= required) {
-                    startInfusion(recipe, required);
+                if (recipe.getCraftDuration() > 0 && stored.getAmount() >= required) {
+                    startInfusion(recipe, required, recipe.getCraftDuration(), false);
                     return;
                 }
+            }
+        }
+    }
+
+    private static boolean isLiquidStarlight(@Nonnull FluidStack stack) {
+        return !stack.isEmpty() && stack.getFluid() == FluidsAS.LIQUID_STARLIGHT.get();
+    }
+
+    private boolean hasRequiredConstellation(@Nonnull LiquidInfusion recipe, @Nonnull Level level) {
+        ResourceLocation required = recipe.getRequiredConstellation();
+        return required == null || required.equals(receivedConstellation)
+                && constellationTick >= level.getGameTime() - 1;
+    }
+
+    public boolean startPoolInfusion(@Nonnull Player player) {
+        Level level = getLevel();
+        if (level == null || level.isClientSide() || activeRecipeId != null || !doesSeeSky(worldPosition.above())
+                || !StructuresAS.getInfuser().matches(level, worldPosition) || !hasFilledPool(level)) {
+            return false;
+        }
+        ItemStack input = inventory.getStackInSlot(0);
+        for (LiquidInfusion recipe : level.getRecipeManager().getAllRecipesFor(RecipeTypesAS.LIQUID_INFUSION.get())) {
+            if (recipe.getCraftDuration() <= 0 || !recipe.matches(input) || !hasRequiredConstellation(recipe, level)
+                    || !(player.isCreative() || recipe.hasProgressionServer(player))) {
+                continue;
+            }
+            int baseDuration = recipe.getCraftDuration();
+            int minimumDuration = Math.round(baseDuration * 0.25F);
+            int supportingChalices = findPoolChalices(level, recipe).size();
+            int duration = Math.max(1, minimumDuration + (baseDuration - minimumDuration) / (supportingChalices + 1));
+            structureValid = true;
+            startInfusion(recipe, 0, duration, true);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasFilledPool(@Nonnull Level level) {
+        for (BlockPos offset : POOL_OFFSETS) {
+            FluidState fluid = level.getFluidState(worldPosition.offset(offset));
+            if (!fluid.isSource() || !fluid.is(FluidsAS.LIQUID_STARLIGHT.get())) return false;
+        }
+        return true;
+    }
+
+    private static int getPoolChaliceCost(LiquidInfusion recipe) {
+        int cost = (int) (Math.round(1000 * recipe.getPoolConsumptionChance()) * 0.75F);
+        return recipe.doesConsumeMultiple() ? cost * POOL_OFFSETS.size() : cost;
+    }
+
+    private List<BlockEntityChalice> findPoolChalices(@Nonnull Level level, @Nonnull LiquidInfusion recipe) {
+        int required = getPoolChaliceCost(recipe);
+        if (!recipe.acceptsChaliceInput() || required <= 0) return List.of();
+
+        List<BlockEntityChalice> available = new ArrayList<>();
+        BlockPos from = worldPosition.offset(-CHALICE_RANGE, -CHALICE_RANGE, -CHALICE_RANGE);
+        BlockPos to = worldPosition.offset(CHALICE_RANGE, CHALICE_RANGE, CHALICE_RANGE);
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            if (pos.distSqr(worldPosition) <= CHALICE_RANGE * CHALICE_RANGE && level.isLoaded(pos)
+                    && level.getBlockEntity(pos) instanceof BlockEntityChalice chalice
+                    && isLiquidStarlight(chalice.getTank().getFluid())) {
+                available.add(chalice);
+                required -= chalice.getFluidAmount();
+                if (required <= 0) return available;
+            }
+        }
+        return List.of();
+    }
+
+    private void consumePoolFluid(@Nonnull Level level, @Nonnull LiquidInfusion recipe) {
+        if (!CommonConfig.CONFIG.infusionConsumesLiquid.get()) return;
+
+        List<BlockEntityChalice> chalices = findPoolChalices(level, recipe);
+        if (!chalices.isEmpty()) {
+            int remaining = getPoolChaliceCost(recipe);
+            for (BlockEntityChalice chalice : chalices) {
+                remaining -= chalice.getTank().drain(remaining, IFluidHandler.FluidAction.EXECUTE).getAmount();
+                chalice.markForUpdate();
+            }
+            return;
+        }
+
+        List<BlockPos> candidates = recipe.doesConsumeMultiple() ? POOL_OFFSETS
+                : List.of(POOL_OFFSETS.get(level.random.nextInt(POOL_OFFSETS.size())));
+        for (BlockPos offset : candidates) {
+            if (level.random.nextFloat() < recipe.getPoolConsumptionChance()) {
+                level.setBlockAndUpdate(worldPosition.offset(offset), Blocks.AIR.defaultBlockState());
             }
         }
     }
@@ -267,14 +405,14 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
     /**
      * Starts an infusion process.
      */
-    private int scaledFluidRequired = 0;
-
-    private void startInfusion(@Nonnull LiquidInfusion recipe, int scaledRequired) {
+    private void startInfusion(@Nonnull LiquidInfusion recipe, int scaledRequired, int duration, boolean usePool) {
         this.activeRecipeId = recipe.getId();
         this.cachedRecipe = recipe;
-        this.recipeTick = recipe.getCraftDuration();
+        this.recipeTick = duration;
         this.craftingProgress = 0;
         this.scaledFluidRequired = scaledRequired;
+        this.fluidSpent = 0;
+        this.usesWorldPool = usePool;
         markForUpdate();
         AstralSorcery.log.debug("Infuser started recipe {} at {}",
                 recipe.getId(), worldPosition.toShortString());
@@ -289,20 +427,14 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
         ItemStack input = inventory.getStackInSlot(0);
         ItemStack result = cr.getOutput().copy();
+        if (usesWorldPool) consumePoolFluid(level, cr);
         if (cr.doesCopyNBTToOutputs() && !input.isEmpty() && input.hasTag()) {
             result.setTag(input.getOrCreateTag().copy());
         }
-        inventory.setStackInSlot(0, result);
-
-        // Consume the (cost-scaled) required fluid beyond what was drained per-tick
-        boolean consumesLiquid = hellfirepvp.astralsorcery.common.data.config.CommonConfig.CONFIG.infusionConsumesLiquid.get();
-        if (consumesLiquid) {
-            int alreadyDrained = craftingProgress * FLUID_DRAIN_PER_TICK;
-            int remaining = scaledFluidRequired - alreadyDrained;
-            if (remaining > 0) {
-                tank.drain(remaining, IFluidHandler.FluidAction.EXECUTE);
-            }
+        if (input.getCount() > 1) {
+            dropItemOnTop(input.copyWithCount(input.getCount() - 1));
         }
+        inventory.setStackInSlot(0, result);
 
         AstralSorcery.log.debug("Infuser completed recipe {} at {}: produced {}",
                 cr.getId(), worldPosition.toShortString(),
@@ -313,6 +445,8 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         this.recipeTick = 0;
         this.craftingProgress = 0;
         this.scaledFluidRequired = 0;
+        this.fluidSpent = 0;
+        this.usesWorldPool = false;
         markForUpdate();
 
         PacketChannel.sendToAllTracking(
@@ -344,20 +478,25 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         this.recipeTick = 0;
         this.craftingProgress = 0;
         this.scaledFluidRequired = 0;
+        this.fluidSpent = 0;
+        this.usesWorldPool = false;
         markForUpdate();
     }
 
     /**
      * Validates the infuser multiblock structure.
-     * Requires 8 chalice positions around the infuser.
+     * Also accepts the earlier port pattern to preserve existing installations.
      */
     private boolean validateStructure() {
         Level level = getLevel();
         if (level == null) return false;
 
         // Must have sky access
-        if (!level.canSeeSky(worldPosition.above())) {
+        if (!doesSeeSky(worldPosition.above())) {
             return false;
+        }
+        if (StructuresAS.getInfuser().matches(level, worldPosition)) {
+            return true;
         }
 
         // Check for support blocks at cardinal and diagonal positions
@@ -476,6 +615,8 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         }
         this.craftingProgress = compound.getInt("craftingProgress");
         this.scaledFluidRequired = compound.getInt("scaledFluidRequired");
+        this.recipeTick = compound.getInt("recipeTick");
+        this.usesWorldPool = compound.getBoolean("usesWorldPool");
     }
 
     @Override
@@ -489,21 +630,28 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
         }
         compound.putInt("craftingProgress", craftingProgress);
         compound.putInt("scaledFluidRequired", scaledFluidRequired);
+        compound.putInt("recipeTick", recipeTick);
+        compound.putBoolean("usesWorldPool", usesWorldPool);
     }
 
     @Override
     public void readSaveNBT(@Nonnull CompoundTag compound) {
         super.readSaveNBT(compound);
-        this.recipeTick = compound.getInt("recipeTick");
-        this.craftingProgress = compound.getInt("craftingProgress");
+        this.cachedRecipe = null;
+        if (compound.contains("fluidSpent")) {
+            this.fluidSpent = compound.getInt("fluidSpent");
+        } else {
+            // Existing saves charged 2 mB per elapsed tick before settling the balance at completion.
+            this.fluidSpent = CommonConfig.CONFIG.infusionConsumesLiquid.get()
+                    ? (int) Math.min(scaledFluidRequired, 2L * craftingProgress) : 0;
+        }
         this.structureValid = compound.getBoolean("structureValid");
     }
 
     @Override
     public void writeSaveNBT(@Nonnull CompoundTag compound) {
         super.writeSaveNBT(compound);
-        compound.putInt("recipeTick", recipeTick);
-        compound.putInt("craftingProgress", craftingProgress);
+        compound.putInt("fluidSpent", fluidSpent);
         compound.putBoolean("structureValid", structureValid);
     }
 
@@ -537,12 +685,12 @@ public class BlockEntityInfuser extends BlockEntityTick implements IStarlightRec
 
         @Override
         public boolean isFluidValid(int tankIndex, FluidStack stack) {
-            return tank.isFluidValid(stack);
+            return isLiquidStarlight(stack) && tank.isFluidValid(stack);
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            return tank.fill(resource, action);
+            return isLiquidStarlight(resource) ? tank.fill(resource, action) : 0;
         }
 
         @Nonnull

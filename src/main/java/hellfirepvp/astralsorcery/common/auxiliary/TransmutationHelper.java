@@ -60,6 +60,7 @@ public class TransmutationHelper {
     public static boolean addStarlight(@Nonnull ServerLevel level,
                                         @Nonnull BlockPos pos,
                                         double amount) {
+        if (!level.isLoaded(pos) || amount <= 0.0) return false;
         BlockState state = level.getBlockState(pos);
         BlockTransmutation recipe = findRecipe(level, state);
         if (recipe == null) {
@@ -134,6 +135,10 @@ public class TransmutationHelper {
     public static void clearAll() {
         progressMap.clear();
         activeThisTick.clear();
+    }
+
+    public static boolean canTransmute(@Nonnull Level level, @Nonnull BlockPos pos) {
+        return level.isLoaded(pos) && findRecipe(level, level.getBlockState(pos)) != null;
     }
 
     /**

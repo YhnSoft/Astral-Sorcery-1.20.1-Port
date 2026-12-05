@@ -62,6 +62,8 @@ public abstract class AbstractPerk {
     private ResourceLocation requiredConstellation = null;
 
     private boolean enabled = true;
+    @Nullable
+    private String translationKey;
 
     protected AbstractPerk(@Nonnull ResourceLocation key,
                            int treeX, int treeY,
@@ -109,7 +111,12 @@ public abstract class AbstractPerk {
      */
     @Nonnull
     public Component getName() {
-        return Component.translatable("perk.astralsorcery.name." + key.getPath());
+        return Component.translatable(translationKey == null
+                ? "perk.astralsorcery.name." + key.getPath() : translationKey);
+    }
+
+    public void setTranslationKey(@Nullable String translationKey) {
+        this.translationKey = translationKey;
     }
 
     /**

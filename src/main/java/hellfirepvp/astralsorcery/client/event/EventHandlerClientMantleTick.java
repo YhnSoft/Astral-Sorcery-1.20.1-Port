@@ -35,9 +35,9 @@ public class EventHandlerClientMantleTick {
 
         Player player = event.player;
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (chest.isEmpty() || !(chest.getItem() instanceof ItemMantle mantle)) return;
+        if (chest.isEmpty() || !(chest.getItem() instanceof ItemMantle)) return;
 
-        MantleEffect effect = MantleEffectRegistry.getEffectForItem(mantle);
+        MantleEffect effect = MantleEffectRegistry.getEffectForItem(chest);
         if (effect == null || !effect.shouldTickClient()) return;
 
         effect.onClientTick(player);

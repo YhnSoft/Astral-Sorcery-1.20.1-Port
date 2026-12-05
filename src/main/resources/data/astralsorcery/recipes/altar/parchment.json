@@ -1,7 +1,7 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 200,
+  "craft_duration": 100,
   "starlight_required": 100,
   "output": {
     "item": "astralsorcery:parchment",
@@ -9,13 +9,23 @@
   },
   "inputs": [
     {},
-    {"item": "minecraft:paper"},
+    {
+      "item": "minecraft:paper"
+    },
     {},
-    {"item": "minecraft:paper"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:paper"},
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "minecraft:paper"
+    },
     {},
-    {"item": "minecraft:paper"},
+    {
+      "item": "minecraft:paper"
+    },
     {}
   ]
 }

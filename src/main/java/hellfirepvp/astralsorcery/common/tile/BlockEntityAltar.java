@@ -16,6 +16,8 @@ import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarUpgradeRecipe;
 import hellfirepvp.astralsorcery.common.lib.BlockEntityTypesAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
+import hellfirepvp.astralsorcery.common.lib.structure.PatternBlockArray;
 import hellfirepvp.astralsorcery.common.starlight.IStarlightReceiver;
 import hellfirepvp.astralsorcery.common.starlight.StarlightNetworkHelper;
 import hellfirepvp.astralsorcery.common.tile.base.BlockEntityTick;
@@ -26,11 +28,14 @@ import hellfirepvp.astralsorcery.client.crafting.effect.altar.AltarRecipeEffects
 import hellfirepvp.astralsorcery.client.util.sound.ClientSoundHelper;
 import hellfirepvp.astralsorcery.common.crafting.recipe.ActiveSimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.util.tile.TileInventory;
+import hellfirepvp.astralsorcery.common.util.world.SkyCollectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -38,12 +43,16 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -51,7 +60,6 @@ import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Optional;
 
 /**
  * Block entity for the Starlight Crafting Altar.
@@ -81,9 +89,6 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
     /** How often to scan for recipes when idle (ticks). */
     private static final int RECIPE_SCAN_INTERVAL = 20;
 
-    /** Starlight consumed per tick while crafting, as a fraction of total required. */
-    private static final double STARLIGHT_DRAIN_FACTOR = 0.01;
-
     @Nonnull
     private final TileInventory inventory;
     private final LazyOptional<IItemHandler> itemCap;
@@ -91,6 +96,7 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
     private double storedStarlight = 0;
     private double starlightCapacity = 1000;
     private int recipeTick = 0;
+    private float skyFieldStrength = -1;
 
     private boolean isCrafting = false;
     private boolean registeredInNetwork = false;
@@ -149,7 +155,7 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
 
         // Server-side crafting logic:
         if (isCrafting) {
-            if (activeRecipe == null && activeRecipeId != null) {
+            if (activeRecipe == null) {
                 // Post-world-load: resolve the recipe from its ID
                 resolveActiveRecipe(level);
             }
@@ -161,42 +167,27 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
             tryFindRecipe(level);
         }
 
-        // Passive sky collection every second — critical for early-game bootstrap
-        // before any collector crystal is set up (mirrors 1.16 TileAltar.gatherStarlight)
-        if (getTicksExisted() % 20 == 0) {
-            gatherSkyStarlight(level);
-        }
-
-        // Gradually dissipate stored starlight if not crafting (small leak)
-        if (!isCrafting && storedStarlight > 0) {
-            storedStarlight = Math.max(0, storedStarlight - 0.5);
+        if (getTicksExisted() % 20 == 0 && level instanceof ServerLevel serverLevel) {
+            gatherSkyStarlight(serverLevel);
         }
     }
 
-    /**
-     * Passively collects starlight from the open sky each second.
-     * Mirrors 1.16 TileAltar.gatherStarlight(): height + position distribution factors,
-     * scaled by tier. Without this, players cannot power the discovery altar before
-     * having a collector crystal — a chicken-and-egg blocker for early game.
-     */
-    private void gatherSkyStarlight(@Nonnull Level level) {
-        if (!doesSeeSky()) return;
-
+    private void gatherSkyStarlight(@Nonnull ServerLevel level) {
+        double previous = storedStarlight;
         float distribution = CelestialHandler.getStarlightDistributionFactor(level);
-        if (distribution <= 0) return;
-
-        int tier = getAltarType().ordinal() + 1;
-        // Height factor: higher altars collect more (matches 1.16 formula)
-        float heightFactor = net.minecraft.util.Mth.clamp(
-                (float) Math.pow(getBlockPos().getY() / 7.0, 1.5) / 65.0F, 0F, 1F);
-
-        double collected = (heightFactor * tier * 2.0) * distribution;
-        if (collected > 0) {
-            double space = starlightCapacity - storedStarlight;
-            if (space > 0) {
-                storedStarlight += Math.min(collected, space);
-                setChanged();
+        if (doesSeeSky() && distribution > 0) {
+            if (skyFieldStrength < 0) {
+                skyFieldStrength = Mth.sqrt(SkyCollectionHelper.getSkyNoiseDistribution(level, worldPosition));
             }
+            int tier = getAltarType().ordinal() + 1;
+            float height = Mth.clamp((float) Math.pow(Math.max(0, worldPosition.getY()) / 7.0, 1.5) / 65.0F, 0F, 1F);
+            double collected = (60 * height + 65 * skyFieldStrength) * tier * distribution;
+            setStoredStarlight(storedStarlight + collected);
+        } else if (!isCrafting) {
+            setStoredStarlight(storedStarlight - 10);
+        }
+        if (storedStarlight != previous) {
+            setChanged();
         }
     }
 
@@ -249,80 +240,57 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
         }
     }
 
-    /**
-     * Progresses the active crafting operation each tick.
-     * Drains starlight and increments the recipe tick counter.
-     * Aborts if starlight runs out or recipe no longer matches.
-     */
     private void tickCrafting(@Nonnull Level level) {
         SimpleAltarRecipe recipe = activeRecipe;
-        if (recipe == null) {
+        if (recipe == null || !matchesStructure(level) || !recipe.matches(inventory.toContainer(), level)) {
             abortCrafting();
             return;
         }
-
-        // Verify recipe still matches (items might have been removed by hopper, etc.)
-        if (!recipe.matches(inventory.toContainer(), level)) {
-            AstralSorcery.log.debug("Altar craft aborted: recipe no longer matches at {}",
-                    worldPosition.toShortString());
-            abortCrafting();
-            return;
-        }
-
-        // Drain starlight proportionally to craft progress
-        double drainPerTick = recipe.getStarlightRequired() * STARLIGHT_DRAIN_FACTOR;
-        if (storedStarlight < drainPerTick) {
-            // Stall — not enough starlight this tick, but don't abort
-            // (starlight may arrive next tick from the network)
-            return;
-        }
-        storedStarlight -= drainPerTick;
-        recipeTick++;
-
-        // Check completion
-        if (recipeTick >= recipe.getCraftDuration()) {
-            completeCrafting(level);
-        }
-    }
-
-    /**
-     * Attempts to find a matching altar recipe for the current inventory and tier.
-     * If found and sufficient starlight is available, starts crafting.
-     */
-    private void tryFindRecipe(@Nonnull Level level) {
-        // Port has no multiblock structure requirement — structureValid removed
-
-        BlockAltar.AltarType currentTier = getAltarType();
-        Optional<SimpleAltarRecipe> match = level.getRecipeManager()
-                .getRecipeFor(RecipeTypesAS.ALTAR.get(), inventory.toContainer(), level);
-
-        if (match.isPresent()) {
-            SimpleAltarRecipe recipe = match.get();
-            // Recipe tier must match or be below current altar tier
-            if (recipe.getAltarType().ordinal() > currentTier.ordinal()) {
-                return;
-            }
-            // Focus constellation check (Constellation and Radiance tiers)
-            ResourceLocation focus = recipe.getFocusConstellation();
-            if (focus != null) {
-                ResourceLocation rc = receivedConstellation;
-                if (rc == null || !rc.equals(focus)) {
+        if (hasCraftingStarlight(recipe)) {
+            recipeTick++;
+            setChanged();
+            int tierDifference = getAltarType().ordinal() - recipe.getAltarType().ordinal();
+            int duration = Math.max(1, recipe.getCraftDuration() / (1 << Math.max(0, tierDifference)));
+            if (recipeTick >= duration) {
+                if (findRelayInputs(level, recipe) == null) {
+                    recipeTick = duration - 1;
                     return;
                 }
-            }
-            // Start crafting if we have at least some starlight
-            if (storedStarlight >= activeRecipeMinimumStarlight(recipe)) {
-                startCraftingRecipe(recipe);
+                completeCrafting(level);
             }
         }
     }
 
-    /**
-     * Minimum stored starlight required to begin a craft.
-     * At least 10% of total required starlight must be available to start.
-     */
-    private double activeRecipeMinimumStarlight(@Nonnull SimpleAltarRecipe recipe) {
-        return recipe.getStarlightRequired() * 0.1;
+    private void tryFindRecipe(@Nonnull Level level) {
+        if (isCrafting || !matchesStructure(level)) {
+            return;
+        }
+        BlockAltar.AltarType currentTier = getAltarType();
+        Container contents = inventory.toContainer();
+        for (SimpleAltarRecipe recipe : level.getRecipeManager().getAllRecipesFor(RecipeTypesAS.ALTAR.get())) {
+            if (currentTier.isAtLeast(recipe.getAltarType())
+                    && hasCraftingStarlight(recipe)
+                    && recipe.matches(contents, level)) {
+                startCraftingRecipe(recipe);
+                return;
+            }
+        }
+    }
+
+    private boolean hasCraftingStarlight(SimpleAltarRecipe recipe) {
+        ResourceLocation focus = recipe.getFocusConstellation();
+        return storedStarlight >= recipe.getStarlightRequired()
+                && (focus == null || focus.equals(receivedConstellation));
+    }
+
+    private boolean matchesStructure(Level level) {
+        PatternBlockArray structure = switch (getAltarType()) {
+            case DISCOVERY -> StructuresAS.getAltarDiscovery();
+            case ATTUNEMENT -> StructuresAS.getAltarAttunement();
+            case CONSTELLATION -> StructuresAS.getAltarConstellation();
+            case RADIANCE -> StructuresAS.getAltarRadiance();
+        };
+        return structure.matches(level, worldPosition);
     }
 
     /**
@@ -345,8 +313,15 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
         SimpleAltarRecipe recipe = activeRecipe;
         if (recipe == null) return;
 
+        List<BlockEntitySpectralRelay> relays = findRelayInputs(level, recipe);
+        if (relays == null) return;
+
         // Compute outputs BEFORE consuming inputs so subclasses can read ingredient stacks
         List<ItemStack> results = recipe.getOutputs(this);
+
+        for (BlockEntitySpectralRelay relay : relays) {
+            relay.getInventory().extractItem(0, 1, false);
+        }
 
         // Consume inputs: one item from each non-empty slot
         int slotCount = recipe.getExpectedSlotCount();
@@ -417,6 +392,43 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
                 SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.2F);
     }
 
+    @Nullable
+    private List<BlockEntitySpectralRelay> findRelayInputs(Level level, SimpleAltarRecipe recipe) {
+        List<Ingredient> required = recipe.getRelayInputs();
+        if (required.isEmpty()) return List.of();
+
+        List<BlockEntitySpectralRelay> available = new ArrayList<>();
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                if (x == 0 && z == 0) continue;
+                BlockPos pos = worldPosition.offset(x, 0, z);
+                if (level.hasChunkAt(pos)
+                        && level.getBlockEntity(pos) instanceof BlockEntitySpectralRelay relay
+                        && !relay.getInventory().getStackInSlot(0).isEmpty()) {
+                    available.add(relay);
+                }
+            }
+        }
+        available.sort(Comparator.comparing(BlockEntitySpectralRelay::getBlockPos));
+        List<BlockEntitySpectralRelay> assigned = new ArrayList<>();
+        return assignRelayInputs(required, available, assigned, 0) ? assigned : null;
+    }
+
+    private boolean assignRelayInputs(List<Ingredient> required,
+                                      List<BlockEntitySpectralRelay> available,
+                                      List<BlockEntitySpectralRelay> assigned, int index) {
+        if (index == required.size()) return true;
+        for (BlockEntitySpectralRelay relay : available) {
+            if (!assigned.contains(relay)
+                    && required.get(index).test(relay.getInventory().getStackInSlot(0))) {
+                assigned.add(relay);
+                if (assignRelayInputs(required, available, assigned, index + 1)) return true;
+                assigned.remove(assigned.size() - 1);
+            }
+        }
+        return false;
+    }
+
     /**
      * Spawns the crafted result as an item entity above the altar.
      */
@@ -442,13 +454,11 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
 
     @Override
     public void receiveStarlight(double amount, @Nullable ResourceLocation constellation) {
-        double space = starlightCapacity - storedStarlight;
-        if (space <= 0) return;
-
-        double received = Math.min(amount, space);
-        storedStarlight += received;
-        this.receivedConstellation = constellation;
-        setChanged();
+        if (amount > 0) {
+            setStoredStarlight(storedStarlight + amount);
+            this.receivedConstellation = constellation;
+            setChanged();
+        }
     }
 
     @Override
@@ -701,12 +711,14 @@ public class BlockEntityAltar extends BlockEntityTick implements IStarlightRecei
      */
     private void resolveActiveRecipe(@Nonnull Level level) {
         ResourceLocation recipeId = activeRecipeId;
-        if (recipeId == null) return;
-        Optional<SimpleAltarRecipe> resolved = level.getRecipeManager()
-                .getRecipeFor(RecipeTypesAS.ALTAR.get(), inventory.toContainer(), level)
-                .filter(r -> r.getId().equals(recipeId));
-        if (resolved.isPresent()) {
-            this.activeRecipe = resolved.get();
+        if (recipeId == null) {
+            abortCrafting();
+            return;
+        }
+
+        if (level.getRecipeManager().byKey(recipeId).orElse(null) instanceof SimpleAltarRecipe recipe
+                && getAltarType().isAtLeast(recipe.getAltarType())) {
+            this.activeRecipe = recipe;
         } else {
             AstralSorcery.log.warn("Altar at {} could not resolve recipe {} after load — aborting",
                     worldPosition.toShortString(), recipeId);

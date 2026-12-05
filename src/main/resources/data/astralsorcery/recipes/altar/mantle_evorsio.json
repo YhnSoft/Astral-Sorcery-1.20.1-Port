@@ -1,37 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 7700,
+  "craft_duration": 720,
+  "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_evorsio",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:cobblestone"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:cobblestone"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "tag": "forge:cobblestone"
+    },
     {},
-    {},
-    {},
-    {"item": "minecraft:cobblestone"},
-    {},
-    {},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "minecraft:cobblestone"},
-    {"item": "minecraft:leather_chestplate"},
-    {"item": "minecraft:cobblestone"},
-    {"item": "astralsorcery:resonating_gem"},
-    {},
-    {},
-    {"item": "minecraft:cobblestone"},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:cobblestone"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:evorsio",
+  "relay_inputs": [
+    {
+      "tag": "forge:cobblestone"
+    },
+    {
+      "item": "minecraft:flint"
+    },
+    {
+      "tag": "forge:gunpowder"
+    },
+    {
+      "item": "minecraft:tnt"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:evorsio"
+  }
 }

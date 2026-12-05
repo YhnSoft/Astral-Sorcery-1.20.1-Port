@@ -2,32 +2,66 @@
   "type": "astralsorcery:altar",
   "altar_type": "constellation",
   "craft_duration": 400,
-  "starlight_required": 3200,
+  "starlight_required": 2600,
   "output": {
     "item": "astralsorcery:celestial_collector_crystal",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:celestial_crystal"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:starmetal_dust"},
     {},
     {},
     {},
     {},
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": true,
+      "hasToBeCelestial": true,
+      "canBeAttuned": false,
+      "canBeCelestialCrystal": true
+    },
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_copy_stats",
+  "options": {
+    "constellationSlot": 12
+  }
 }

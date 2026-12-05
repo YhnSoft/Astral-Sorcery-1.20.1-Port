@@ -1,21 +1,33 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 150,
-  "starlight_required": 300,
+  "craft_duration": 100,
+  "starlight_required": 200,
   "output": {
     "item": "astralsorcery:spectral_relay",
     "count": 1
   },
   "inputs": [
-    {"item": "minecraft:gold_nugget"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:gold_nugget"},
-    {"item": "astralsorcery:marble_arch"},
-    {"item": "astralsorcery:marble_chiseled"},
-    {"item": "astralsorcery:marble_arch"},
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "astralsorcery:marble_raw"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
     {},
-    {"item": "astralsorcery:black_marble_raw"},
+    {},
     {}
   ]
 }

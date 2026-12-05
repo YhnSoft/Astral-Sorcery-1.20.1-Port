@@ -2,21 +2,31 @@
   "type": "astralsorcery:altar",
   "copy_crystal_properties": true,
   "altar_type": "discovery",
-  "craft_duration": 120,
-  "starlight_required": 300,
+  "craft_duration": 175,
+  "starlight_required": 500,
   "output": {
     "item": "astralsorcery:crystal_pickaxe",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:rock_crystal"},
+    {
+      "tag": "astralsorcery:mantle_crystals"
+    },
+    {
+      "tag": "astralsorcery:mantle_crystals"
+    },
+    {
+      "tag": "astralsorcery:mantle_crystals"
+    },
     {},
-    {"tag": "forge:rods/wooden"},
+    {
+      "tag": "forge:rods/wooden"
+    },
     {},
     {},
-    {"tag": "forge:rods/wooden"},
+    {
+      "tag": "forge:rods/wooden"
+    },
     {}
   ]
 }

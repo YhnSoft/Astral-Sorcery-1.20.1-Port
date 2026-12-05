@@ -1,25 +1,67 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 300,
-  "starlight_required": 1600,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2600,
+  "inputs": [
+    {},
+    {},
+    {},
+    {},
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": true,
+      "hasToBeCelestial": false,
+      "canBeAttuned": false,
+      "canBeCelestialCrystal": false
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    }
+  ],
   "output": {
     "item": "astralsorcery:collector_crystal",
     "count": 1
   },
-  "inputs": [
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
-    {}
-  ]
+  "recipe_class": "astralsorcery:constellation_copy_stats",
+  "options": {
+    "constellationSlot": 12
+  }
 }

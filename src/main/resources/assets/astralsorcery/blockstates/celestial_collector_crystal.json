@@ -1,5 +1,5 @@
 {
   "variants": {
-    "": { "model": "astralsorcery:block/celestial_collector_crystal_all" }
+    "": { "model": "astralsorcery:block/multilayer/celestial_collector_crystal" }
   }
 }

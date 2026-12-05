@@ -1,7 +1,6 @@
 {
-    "parent": "item/generated",
-    "textures": {
-        "layer0": "astralsorcery:item/mantle",
-        "layer1": "astralsorcery:item/mantle_overlay"
-    }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "astralsorcery:item/mantle"
+  }
 }

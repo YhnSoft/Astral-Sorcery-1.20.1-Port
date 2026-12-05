@@ -8,6 +8,7 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.block.tile.BlockAltar;
 import hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime;
 import hellfirepvp.astralsorcery.common.lib.structure.MatchableState;
 import hellfirepvp.astralsorcery.common.lib.structure.PatternBlockArray;
@@ -55,6 +56,7 @@ public final class StructuresAS {
     private static PatternBlockArray patternFountain;
     private static PatternBlockArray patternTreeBeacon;
     private static PatternBlockArray patternEnhancedCollectorCrystal;
+    private static PatternBlockArray patternSpectralRelay;
 
     /**
      * Initialize all structure patterns. Must be called after registry freeze
@@ -75,6 +77,7 @@ public final class StructuresAS {
         patternFountain = buildFountain();
         patternTreeBeacon = buildTreeBeacon();
         patternEnhancedCollectorCrystal = buildEnhancedCollectorCrystal();
+        patternSpectralRelay = buildSpectralRelay();
     }
 
     // ---- Accessors ----
@@ -90,6 +93,7 @@ public final class StructuresAS {
     public static PatternBlockArray getFountain() { ensureInit(); return patternFountain; }
     public static PatternBlockArray getTreeBeacon() { ensureInit(); return patternTreeBeacon; }
     public static PatternBlockArray getEnhancedCollectorCrystal() { ensureInit(); return patternEnhancedCollectorCrystal; }
+    public static PatternBlockArray getSpectralRelay() { ensureInit(); return patternSpectralRelay; }
 
     /**
      * Returns an unmodifiable list of all registered patterns.
@@ -109,124 +113,128 @@ public final class StructuresAS {
     // Pattern builders
     // ========================================================================
 
-    /**
-     * Discovery tier altar: simple marble frame around the altar.
-     * <pre>
-     * Layer y=-1 (below altar):
-     *   M . M
-     *   . . .
-     *   M . M
-     * where M = marble_raw
-     * </pre>
-     */
-    private static PatternBlockArray buildAltarDiscovery() {
-        PatternBlockArray pattern = register("altar_discovery");
-        // 4 marble pillars at corners below the altar
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), -2, -1, -2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), 2, -1, -2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), -2, -1, 2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), 2, -1, 2);
+    private static PatternBlockArray buildSpectralRelay() {
+        PatternBlockArray pattern = register("spectral_relay");
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
+
+        pattern.addBlock(BlocksAS.SPECTRAL_RELAY.get().defaultBlockState(), 0, 0, 0);
+        pattern.addBlock(BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState(), 0, -1, 0);
+        for (int x : new int[]{-1, 1}) {
+            for (int z : new int[]{-1, 1}) {
+                pattern.addBlock(chiseled, x, -1, z);
+            }
+            pattern.addBlock(arch, x, -1, 0);
+            pattern.addBlock(arch, 0, -1, x);
+        }
         return pattern;
     }
 
-    /**
-     * Attunement tier altar: marble frame + marble pillars.
-     * Extends discovery with a cross of marble blocks at y=-1.
-     */
+    private static PatternBlockArray buildAltarDiscovery() {
+        return register("altar_discovery");
+    }
+
     private static PatternBlockArray buildAltarAttunement() {
         PatternBlockArray pattern = register("altar_attunement");
-        // Include discovery base
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), -2, -1, -2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), 2, -1, -2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), -2, -1, 2);
-        pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), 2, -1, 2);
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState bricks = BlocksAS.MARBLE_BRICKS.get().defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
+        BlockState pillar = BlocksAS.MARBLE_PILLAR.get().defaultBlockState();
 
-        // Marble arch cross arms at y=-1
-        pattern.addBlock(BlocksAS.MARBLE_ARCH.get().defaultBlockState(), -3, -1, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ARCH.get().defaultBlockState(), 3, -1, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ARCH.get().defaultBlockState(), 0, -1, -3);
-        pattern.addBlock(BlocksAS.MARBLE_ARCH.get().defaultBlockState(), 0, -1, 3);
-
-        // Corner pillars at y=0 and y=1
-        for (int y = 0; y <= 1; y++) {
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -3, y, -3);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 3, y, -3);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -3, y, 3);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 3, y, 3);
+        pattern.addBlockCube(sooty, -3, -1, -3, 3, -1, 3);
+        for (int i = -3; i <= 3; i++) {
+            pattern.addBlock(arch, i, -1, -4);
+            pattern.addBlock(arch, i, -1, 4);
+            pattern.addBlock(arch, -4, -1, i);
+            pattern.addBlock(arch, 4, -1, i);
+            pattern.addBlock(bricks, i, -1, -3);
+            pattern.addBlock(bricks, i, -1, 3);
+            pattern.addBlock(bricks, -3, -1, i);
+            pattern.addBlock(bricks, 3, -1, i);
         }
+        for (int x : new int[]{-3, 3}) {
+            for (int z : new int[]{-3, 3}) {
+                pattern.addBlock(chiseled, x, -1, z);
+                pattern.addBlock(pillar, x, 0, z);
+                pattern.addBlock(pillar, x, 1, z);
+                pattern.addBlock(chiseled, x, 2, z);
+            }
+        }
+        pattern.addBlock(bricks, -2, -1, 0);
+        pattern.addBlock(bricks, 2, -1, 0);
+        pattern.addBlock(bricks, 0, -1, -2);
+        pattern.addBlock(bricks, 0, -1, 2);
+        addAltarCenter(pattern, BlockAltar.AltarType.ATTUNEMENT);
         return pattern;
     }
 
-    /**
-     * Constellation tier altar: attunement + sodalite + additional pillars.
-     * The original mod uses marble runed blocks for this tier.
-     */
     private static PatternBlockArray buildAltarConstellation() {
         PatternBlockArray pattern = register("altar_constellation");
-        // Base platform of marble at y=-1
-        pattern.addBlockCube(BlocksAS.MARBLE_RAW.get().defaultBlockState(),
-                -3, -1, -3, 3, -1, 3);
+        BlockState bricks = BlocksAS.MARBLE_BRICKS.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
+        BlockState raw = BlocksAS.MARBLE_RAW.get().defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState pillar = BlocksAS.MARBLE_PILLAR.get().defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
 
-        // Runed marble at corners of the base
-        pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), -3, -1, -3);
-        pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), 3, -1, -3);
-        pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), -3, -1, 3);
-        pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), 3, -1, 3);
-
-        // Tall pillars at corners (y=0 to y=3)
-        for (int y = 0; y <= 3; y++) {
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -4, y, -4);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 4, y, -4);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -4, y, 4);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 4, y, 4);
+        pattern.addBlockCube(bricks, -4, -1, -4, 4, -1, 4);
+        pattern.addBlockCube(sooty, -3, -1, -3, 3, -1, 3);
+        for (int x : new int[]{-1, 1}) {
+            for (int z : new int[]{-1, 1}) {
+                pattern.addBlock(raw, 4 * x, -1, 4 * z);
+                pattern.addBlock(raw, 4 * x, -1, 3 * z);
+                pattern.addBlock(raw, 3 * x, -1, 4 * z);
+                pattern.addBlock(bricks, 5 * x, -1, 5 * z);
+                for (int i = 3; i <= 4; i++) {
+                    pattern.addBlock(bricks, 5 * x, -1, i * z);
+                    pattern.addBlock(bricks, i * x, -1, 5 * z);
+                }
+                pattern.addBlock(runed, 4 * x, 0, 4 * z);
+                pattern.addBlock(pillar, 4 * x, 1, 4 * z);
+                pattern.addBlock(pillar, 4 * x, 2, 4 * z);
+                pattern.addBlock(chiseled, 4 * x, 3, 4 * z);
+            }
         }
-
-        // Relay pedestals at cardinal directions
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -4, 0, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 4, 0, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, 0, -4);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, 0, 4);
+        addAltarCenter(pattern, BlockAltar.AltarType.CONSTELLATION);
         return pattern;
     }
 
-    /**
-     * Radiance tier altar: full maxed-out multiblock with relays,
-     * chalices, and celestial crystal mounts.
-     */
     private static PatternBlockArray buildAltarRadiance() {
         PatternBlockArray pattern = register("altar_radiance");
-        // Full marble platform
-        pattern.addBlockCube(BlocksAS.MARBLE_RAW.get().defaultBlockState(),
-                -4, -1, -4, 4, -1, 4);
+        patternAltarConstellation.getPattern().forEach((pos, state) ->
+                pattern.addBlock(state, pos.getX(), pos.getY(), pos.getZ()));
+        addAltarCenter(pattern, BlockAltar.AltarType.RADIANCE);
 
-        // Runed marble perimeter
-        for (int i = -4; i <= 4; i++) {
-            pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), i, -1, -4);
-            pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), i, -1, 4);
-            pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), -4, -1, i);
-            pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), 4, -1, i);
+        BlockState bricks = BlocksAS.MARBLE_BRICKS.get().defaultBlockState();
+        for (int x : new int[]{-1, 1}) {
+            for (int z : new int[]{-1, 1}) {
+                pattern.addBlock(bricks, 4 * x, 3, 3 * z);
+                pattern.addBlock(bricks, 3 * x, 3, 4 * z);
+                pattern.addBlock(bricks, 3 * x, 4, 3 * z);
+                for (int i = 1; i <= 2; i++) {
+                    pattern.addBlock(bricks, 3 * x, 4, i * z);
+                    pattern.addBlock(bricks, i * x, 4, 3 * z);
+                }
+            }
         }
-
-        // Grand pillars
-        for (int y = 0; y <= 4; y++) {
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -5, y, -5);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 5, y, -5);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), -5, y, 5);
-            pattern.addBlock(BlocksAS.MARBLE_PILLAR.get().defaultBlockState(), 5, y, 5);
-        }
-
-        // Relay positions at diagonals
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -3, 0, -3);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 3, 0, -3);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -3, 0, 3);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 3, 0, 3);
-
-        // Cardinal relay pedestals
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -5, 0, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 5, 0, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, 0, -5);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, 0, 5);
         return pattern;
+    }
+
+    private static void addAltarCenter(PatternBlockArray pattern, BlockAltar.AltarType tier) {
+        BlockState altar = BlocksAS.ALTAR.get().defaultBlockState().setValue(BlockAltar.ALTAR_TYPE, tier);
+        pattern.addBlock(new MatchableState() {
+            @Override
+            public boolean matches(@Nonnull BlockState state) {
+                return state == altar;
+            }
+
+            @Override
+            @Nonnull
+            public BlockState getDescriptiveState(long tick) {
+                return altar;
+            }
+        }, 0, 0, 0);
     }
 
     /**
@@ -259,16 +267,38 @@ public final class StructuresAS {
      */
     private static PatternBlockArray buildInfuser() {
         PatternBlockArray pattern = register("infuser");
-        // Small marble platform at y=-1
-        pattern.addBlockCube(BlocksAS.MARBLE_RAW.get().defaultBlockState(),
-                -2, -1, -2, 2, -1, 2);
+        pattern.addBlock(BlocksAS.INFUSER.get().defaultBlockState(), 0, 0, 0);
+        pattern.addBlock(net.minecraft.world.level.block.Blocks.LAPIS_BLOCK.defaultBlockState(), 0, -1, 0);
+        addSquareBorder(pattern, BlocksAS.MARBLE_RAW.get().defaultBlockState(), 2, -2);
+        addSquareBorder(pattern, BlocksAS.MARBLE_RUNED.get().defaultBlockState(), 1, -1);
 
-        // Chalice positions at corners
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -2, 0, -2);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 2, 0, -2);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -2, 0, 2);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 2, 0, 2);
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        for (int offset = -1; offset <= 1; offset++) {
+            pattern.addBlock(runed, offset, -1, -3);
+            pattern.addBlock(runed, offset, -1, 3);
+            pattern.addBlock(runed, -3, -1, offset);
+            pattern.addBlock(runed, 3, -1, offset);
+        }
+
+        BlockState pillars = BlocksAS.MARBLE_PILLAR.get().defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        for (int x = -2; x <= 2; x += 4) {
+            for (int z = -2; z <= 2; z += 4) {
+                pattern.addBlock(chiseled, x, -1, z);
+                pattern.addBlock(pillars, x, 0, z);
+                pattern.addBlock(chiseled, x, 1, z);
+            }
+        }
         return pattern;
+    }
+
+    private static void addSquareBorder(PatternBlockArray pattern, BlockState state, int radius, int y) {
+        for (int i = -radius; i <= radius; i++) {
+            pattern.addBlock(state, i, y, -radius);
+            pattern.addBlock(state, i, y, radius);
+            pattern.addBlock(state, -radius, y, i);
+            pattern.addBlock(state, radius, y, i);
+        }
     }
 
     /**
@@ -294,24 +324,19 @@ public final class StructuresAS {
 
     /**
      * Gateway: celestial gateway teleportation structure.
-     * A ring of marble with engraved blocks at cardinal positions.
+     * A sooty marble floor with a marble arch border and engraved corners.
      */
     private static PatternBlockArray buildGateway() {
         PatternBlockArray pattern = register("gateway");
-        // Outer ring at y=-1
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                int distSq = dx * dx + dz * dz;
-                if (distSq >= 5 && distSq <= 10) {
-                    pattern.addBlock(BlocksAS.MARBLE_RAW.get().defaultBlockState(), dx, -1, dz);
-                }
+        pattern.addBlock(BlocksAS.GATEWAY.get().defaultBlockState(), 0, 0, 0);
+        pattern.addBlockCube(BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState(), -2, -1, -2, 2, -1, 2);
+        addSquareBorder(pattern, BlocksAS.MARBLE_ARCH.get().defaultBlockState(), 3, -1);
+        for (int x = -3; x <= 3; x += 6) {
+            for (int z = -3; z <= 3; z += 6) {
+                pattern.addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), x, -1, z);
+                pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), x, 0, z);
             }
         }
-        // Engraved blocks at cardinal positions
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 3, -1, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), -3, -1, 0);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, -1, 3);
-        pattern.addBlock(BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState(), 0, -1, -3);
         return pattern;
     }
 

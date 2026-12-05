@@ -1,6 +1,7 @@
 {
   "type": "astralsorcery:block_transmutation",
   "input": "minecraft:iron_ore",
+  "inputTag": "forge:ores/iron",
   "output": "astralsorcery:starmetal_ore",
-  "starlightRequired": 400
+  "starlightRequired": 100.0
 }

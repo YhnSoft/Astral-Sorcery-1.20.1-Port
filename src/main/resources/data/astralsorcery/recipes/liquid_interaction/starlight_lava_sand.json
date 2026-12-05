@@ -8,7 +8,9 @@
     "fluid": "minecraft:lava",
     "amount": 10
   },
-  "weight": 3.0,
+  "consumeChance1": 0.15,
+  "consumeChance2": 0.15,
+  "weight": 49,
   "output": {
     "item": "minecraft:sand",
     "count": 1

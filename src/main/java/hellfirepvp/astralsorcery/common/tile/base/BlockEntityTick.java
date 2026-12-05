@@ -63,13 +63,17 @@ public abstract class BlockEntityTick extends BlockEntitySynchronized {
     }
 
     protected boolean doesSeeSky() {
+        return doesSeeSky(getBlockPos());
+    }
+
+    protected boolean doesSeeSky(@Nonnull BlockPos pos) {
         Level level = getLevel();
         if (level == null) return false;
         if (GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE != null
                 && level.getGameRules().getBoolean(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE)) {
             return true;
         }
-        return level.canSeeSky(getBlockPos());
+        return level.canSeeSky(pos);
     }
 
     /**

@@ -1,0 +1,16 @@
+{
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "loader": "forge:composite",
+  "children": {
+    "core": {
+      "parent": "astralsorcery:block/celestial_collector_crystal_solid",
+      "render_type": "minecraft:solid"
+    },
+    "shell": {
+      "parent": "astralsorcery:block/celestial_collector_crystal_translucent",
+      "render_type": "minecraft:translucent"
+    }
+  },
+  "textures": { "particle": "astralsorcery:block/celestial_collector_crystal" }
+}

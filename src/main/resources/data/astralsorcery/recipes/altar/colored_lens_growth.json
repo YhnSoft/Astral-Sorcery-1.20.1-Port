@@ -1,25 +1,57 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_growth",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:bone_meal"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
-    {"tag": "minecraft:saplings"},
-    {"item": "astralsorcery:glass_lens"},
-    {"tag": "minecraft:saplings"},
+    {
+      "tag": "forge:crops/carrot"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:crops/carrot"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
+    {},
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    },
     {},
     {},
     {},
     {},
-    {}
+    {
+      "tag": "forge:seeds"
+    },
+    {
+      "tag": "forge:seeds"
+    }
   ]
 }

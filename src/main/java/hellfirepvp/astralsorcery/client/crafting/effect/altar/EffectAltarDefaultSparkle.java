@@ -10,6 +10,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
+import java.awt.Color;
 
 /** Sparse white sparkles scattered across the altar surface while crafting. */
 @OnlyIn(Dist.CLIENT)
@@ -21,14 +22,14 @@ public class EffectAltarDefaultSparkle extends AltarRecipeEffect {
         if (state != ActiveSimpleAltarRecipe.CraftState.ACTIVE) return;
         Vec3 center = altarCenter(altar);
         double reach = pillarReach(altar.getAltarType());
-        if (reach == 0) reach = 1.5;
-        double spread = reach * 2 + 1;
+        Vec3 focus = reach == 0 ? center : center.add(randomPillarOffset(altar.getAltarType()));
+        double spread = reach == 0 ? 0.7 : 0.55;
         Vec3 at = new Vec3(
-                center.x - reach + RAND.nextDouble() * spread,
+                focus.x - spread / 2 + RAND.nextDouble() * spread,
                 center.y + 0.02,
-                center.z - reach + RAND.nextDouble() * spread);
-        EffectHelper.sparkleFloating(at, EffectHelper.randomStarlightColor(),
-                0.1f + RAND.nextFloat() * 0.15f, 25 + RAND.nextInt(20));
+                focus.z - spread / 2 + RAND.nextDouble() * spread);
+        EffectHelper.sparkleFloating(at, Color.WHITE,
+                0.1f + RAND.nextFloat() * 0.1f, 25 + RAND.nextInt(20));
     }
 
     @Override

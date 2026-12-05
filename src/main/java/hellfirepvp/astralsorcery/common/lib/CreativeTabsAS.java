@@ -4,6 +4,7 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
+import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperties;
 import hellfirepvp.astralsorcery.common.item.ItemConstellationPaper;
@@ -142,6 +143,12 @@ public class CreativeTabsAS {
         output.accept(ItemsAS.SHIFTING_STAR_VICIO.get());
 
         // === Mantles (Armor) ===
+        output.accept(ItemsAS.MANTLE.get());
+        for (IWeakConstellation constellation : ConstellationRegistry.getWeakConstellations()) {
+            ItemStack mantle = new ItemStack(ItemsAS.MANTLE.get());
+            ItemsAS.MANTLE.get().setConstellation(mantle, constellation);
+            output.accept(mantle);
+        }
         output.accept(ItemsAS.MANTLE_DISCIDIA.get());
         output.accept(ItemsAS.MANTLE_ARMARA.get());
         output.accept(ItemsAS.MANTLE_VICIO.get());

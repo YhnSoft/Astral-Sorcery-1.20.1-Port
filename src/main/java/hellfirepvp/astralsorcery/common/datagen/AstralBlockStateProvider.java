@@ -30,10 +30,7 @@ public class AstralBlockStateProvider extends BlockStateProvider {
         // Simple cube blocks — auto-generate blockstate + model
         simpleBlockWithItem(BlocksAS.MARBLE_RAW.get(), cubeAll(BlocksAS.MARBLE_RAW.get()));
         simpleBlockWithItem(BlocksAS.MARBLE_BRICKS.get(), cubeAll(BlocksAS.MARBLE_BRICKS.get()));
-        simpleBlockWithItem(BlocksAS.MARBLE_PILLAR.get(),
-                models().cubeColumn(blockName(BlocksAS.MARBLE_PILLAR.get()),
-                        modLoc("block/marble_pillar_side"),
-                        modLoc("block/marble_pillar_top")));
+        // Marble pillars use handwritten models with an inset shaft and axis variants.
         simpleBlockWithItem(BlocksAS.MARBLE_CHISELED.get(), cubeAll(BlocksAS.MARBLE_CHISELED.get()));
         simpleBlockWithItem(BlocksAS.MARBLE_ARCH.get(), cubeAll(BlocksAS.MARBLE_ARCH.get()));
         simpleBlockWithItem(BlocksAS.MARBLE_ENGRAVED.get(), cubeAll(BlocksAS.MARBLE_ENGRAVED.get()));

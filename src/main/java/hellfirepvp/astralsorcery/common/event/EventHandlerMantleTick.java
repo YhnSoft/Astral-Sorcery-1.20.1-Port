@@ -40,7 +40,7 @@ public class EventHandlerMantleTick {
         }
 
         // Drive constellation effect system
-        MantleEffect effect = MantleEffectRegistry.getEffectForItem(mantle);
+        MantleEffect effect = MantleEffectRegistry.getEffectForItem(chest);
         if (effect == null || !effect.shouldTick()) return;
 
         effect.onServerTick(player);

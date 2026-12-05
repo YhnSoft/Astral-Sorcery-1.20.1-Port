@@ -22,6 +22,8 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.item.ItemResonator;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
+import hellfirepvp.astralsorcery.common.lib.structure.PatternBlockArray;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
@@ -109,7 +111,7 @@ public class RegistryResearch {
                 .addPage(recipe(BlocksAS.FOUNTAIN.get()))
                 .addTomeLookup(BlocksAS.FOUNTAIN.get(), 1, ResearchProgression.RADIANCE)
                 .addPage(text("BORE_CORE.3"))
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getFountain()))
                 .register(ResearchProgression.RADIANCE);
 
         ResearchNode resLiquidBore = new ResearchNode(BlocksAS.FOUNTAIN_PRIME_LIQUID.get(), "BORE_HEAD_LIQUID", 1.5F, 5F)
@@ -200,7 +202,7 @@ public class RegistryResearch {
                 .addPage(recipe(BlocksAS.INFUSER.get()))
                 .addTomeLookup(BlocksAS.INFUSER.get(), 1, ResearchProgression.CONSTELLATION)
                 .addPage(text("INFUSER.3"))
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getInfuser()))
                 .addPage(recipeInfusion(ItemsAS.RESONATING_GEM.get()))
                 .addTomeLookup(ItemsAS.RESONATING_GEM.get(), 4, ResearchProgression.CONSTELLATION)
                 .register(ResearchProgression.CONSTELLATION);
@@ -273,7 +275,7 @@ public class RegistryResearch {
                 .addPage(text("ALTAR4.1"))
                 .addPage(recipe(BlocksAS.ALTAR.get()))
                 .addTomeLookup(BlocksAS.ALTAR.get(), 1, ResearchProgression.CONSTELLATION)
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getAltarRadiance()))
                 .addPage(text("ALTAR4.4"))
                 .register(ResearchProgression.CONSTELLATION);
 
@@ -300,7 +302,7 @@ public class RegistryResearch {
 
         ResearchNode resEnhancedCollectorCrystal = new ResearchNode(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get(), "ENHANCED_COLLECTOR", 4, 4.5F)
                 .addPage(text("ENHANCED_COLLECTOR.1"))
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getEnhancedCollectorCrystal()))
                 .register(ResearchProgression.CONSTELLATION);
 
         resColoredLensFire.addSourceConnectionFrom(resLenses);
@@ -413,7 +415,7 @@ public class RegistryResearch {
                 .addPage(recipe(BlocksAS.GATEWAY.get()))
                 .addTomeLookup(BlocksAS.GATEWAY.get(), 1, ResearchProgression.ATTUNEMENT)
                 .addPage(text("CELESTIAL_GATEWAY.3"))
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getGateway()))
                 .addPage(text("CELESTIAL_GATEWAY.5"))
                 .register(ResearchProgression.ATTUNEMENT);
 
@@ -422,7 +424,7 @@ public class RegistryResearch {
                 .addPage(text("ALTAR3.1"))
                 .addPage(recipe(BlocksAS.ALTAR.get()))
                 .addTomeLookup(BlocksAS.ALTAR.get(), 1, ResearchProgression.ATTUNEMENT)
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getAltarConstellation()))
                 .addPage(text("ALTAR3.4"))
                 .register(ResearchProgression.ATTUNEMENT);
 
@@ -432,7 +434,7 @@ public class RegistryResearch {
                 .addPage(recipe(BlocksAS.ATTUNEMENT_ALTAR.get()))
                 .addTomeLookup(BlocksAS.ATTUNEMENT_ALTAR.get(), 2, ResearchProgression.ATTUNEMENT)
                 .addPage(text("ATT_PLAYER.4"))
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getAttunementAltar()))
                 .addPage(text("ATT_PLAYER.6"))
                 .register(ResearchProgression.ATTUNEMENT);
 
@@ -479,7 +481,7 @@ public class RegistryResearch {
                 .addPage(text("RIT_PEDESTAL.1"))
                 .addPage(recipe(BlocksAS.RITUAL_PEDESTAL.get()))
                 .addTomeLookup(BlocksAS.RITUAL_PEDESTAL.get(), 1, ResearchProgression.ATTUNEMENT)
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getRitualPedestal()))
                 .register(ResearchProgression.ATTUNEMENT);
 
         ResearchNode resRitualPedestalAcceleration = new ResearchNode(BlocksAS.RITUAL_PEDESTAL.get(), "PED_ACCEL", 1.75F, 5.5F)
@@ -652,7 +654,7 @@ public class RegistryResearch {
                 .addPage(text("ALTAR2.1"))
                 .addPage(recipe(BlocksAS.ALTAR.get()))
                 .addTomeLookup(BlocksAS.ALTAR.get(), 1, ResearchProgression.BASIC_CRAFT)
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getAltarAttunement()))
                 .addPage(text("ALTAR2.4"))
                 .register(ResearchProgression.BASIC_CRAFT);
 
@@ -670,7 +672,7 @@ public class RegistryResearch {
                 .addPage(text("SPEC_RELAY.1"))
                 .addPage(recipe(BlocksAS.SPECTRAL_RELAY.get()))
                 .addTomeLookup(BlocksAS.SPECTRAL_RELAY.get(), 1, ResearchProgression.BASIC_CRAFT)
-                .addPage(structure(null))
+                .addPage(structure(StructuresAS.getSpectralRelay()))
                 .addPage(text("SPEC_RELAY.4"))
                 .register(ResearchProgression.BASIC_CRAFT);
 
@@ -832,8 +834,8 @@ public class RegistryResearch {
         return JournalPageRecipe.fromOutputPreferAltarRecipes(itemStackFilter);
     }
 
-    private static JournalPage structure(@javax.annotation.Nullable net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate structureTemplate) {
-        return new JournalPageStructure(structureTemplate);
+    private static JournalPage structure(PatternBlockArray pattern) {
+        return new JournalPageStructure(pattern);
     }
 
     private static JournalPage text(String identifier) {

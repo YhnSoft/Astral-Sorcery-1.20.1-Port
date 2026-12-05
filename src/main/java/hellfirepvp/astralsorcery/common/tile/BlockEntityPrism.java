@@ -1,5 +1,6 @@
 package hellfirepvp.astralsorcery.common.tile;
 
+import hellfirepvp.astralsorcery.common.auxiliary.link.LinkableTileEntity;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperties;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemCrystalBase;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -50,7 +53,7 @@ import java.util.Set;
  * TileEntity -> BlockEntity, tick via BlockEntityTicker,
  * NBTUtil -> NbtUtils</p>
  */
-public class BlockEntityPrism extends BlockEntityTick implements IStarlightTransmission {
+public class BlockEntityPrism extends BlockEntityTick implements IStarlightTransmission, LinkableTileEntity {
 
     /** Maximum number of outgoing links. */
     private static final int MAX_LINKS = 4;
@@ -128,6 +131,12 @@ public class BlockEntityPrism extends BlockEntityTick implements IStarlightTrans
         if (lens == null || lens.isEmpty()) return null;
         if (!(lens.getItem() instanceof ItemColoredLens coloredLens)) return null;
         return coloredLens.getLensColor();
+    }
+
+    @Nullable
+    public Color getBeamColor() {
+        ItemColoredLens.LensColor color = resolveLensColor();
+        return color == null ? null : color.getBeamColor();
     }
 
     private void collectBlocksAlongBeam(@Nonnull Level level, @Nonnull Vec3 from, @Nonnull Vec3 to,
@@ -293,6 +302,9 @@ public class BlockEntityPrism extends BlockEntityTick implements IStarlightTrans
     public void setHeldCrystal(@Nonnull ItemStack crystal) {
         this.heldCrystal = crystal.isEmpty() ? ItemStack.EMPTY : crystal.copy();
         recalculateEfficiency();
+        if (registeredInNetwork) {
+            StarlightNetworkHelper.registerTransmission(getLevel(), getBlockPos(), this);
+        }
         markForUpdate();
     }
 
@@ -313,6 +325,70 @@ public class BlockEntityPrism extends BlockEntityTick implements IStarlightTrans
     public boolean hasInsertedLens() {
         ItemStack lens = insertedLens;
         return lens != null && !lens.isEmpty();
+    }
+
+    @Nullable
+    @Override
+    public Level getLinkWorld() {
+        return getLevel();
+    }
+
+    @Nonnull
+    @Override
+    public BlockPos getLinkPos() {
+        return getBlockPos();
+    }
+
+    @Nonnull
+    @Override
+    public Component getUnLocalizedDisplayName() {
+        return Component.translatable("block.astralsorcery.prism");
+    }
+
+    @Override
+    public boolean doesAcceptLinks() {
+        return true;
+    }
+
+    @Override
+    public void onBlockLinkCreate(@Nonnull Player player, @Nonnull BlockPos other) {
+        // addLinkedTarget has already updated the network and the block entity.
+    }
+
+    @Override
+    public void onEntityLinkCreate(@Nonnull Player player, @Nonnull Entity entity) {
+        // Prism links target block positions.
+    }
+
+    @Override
+    public boolean onSelect(@Nonnull Player player) {
+        player.displayClientMessage(Component.translatable("astralsorcery.link.selected.prism"), true);
+        return true;
+    }
+
+    @Override
+    public boolean tryLinkBlock(@Nonnull Player player, @Nonnull BlockPos other) {
+        return addLinkedTarget(other);
+    }
+
+    @Override
+    public boolean tryLinkEntity(@Nonnull Player player, @Nonnull Entity entity) {
+        return false;
+    }
+
+    @Override
+    public boolean tryUnlink(@Nonnull Player player, @Nonnull BlockPos other) {
+        if (!linkedTargets.contains(other)) {
+            return false;
+        }
+        removeLinkedTarget(other);
+        return true;
+    }
+
+    @Nonnull
+    @Override
+    public List<BlockPos> getLinkedPositions() {
+        return getLinkedTargets();
     }
 
     // ========================================================================

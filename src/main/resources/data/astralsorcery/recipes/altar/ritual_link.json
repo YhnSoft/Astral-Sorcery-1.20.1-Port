@@ -1,31 +1,59 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "constellation",
-  "craft_duration": 300,
-  "starlight_required": 2000,
+  "craft_duration": 400,
+  "starlight_required": 1600,
   "output": {
     "item": "astralsorcery:ritual_link",
     "count": 2
   },
   "inputs": [
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "item": "astralsorcery:resonating_gem"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:glass_panes"
+    },
     {},
-    {"item": "minecraft:gold_nugget"},
-    {},
-    {"item": "minecraft:gold_nugget"},
-    {"item": "minecraft:gold_ingot"},
-    {"item": "minecraft:gold_nugget"},
-    {},
-    {"item": "astralsorcery:glass_lens"},
-    {},
-    {"item": "astralsorcery:resonating_gem"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:glass_pane"},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {"item": "minecraft:glass_pane"},
     {},
     {},
     {},
-    {}, {}, {}
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {
+      "tag": "forge:nuggets/gold"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "forge:glass_panes"
+    },
+    {
+      "tag": "forge:glass_panes"
+    }
   ]
 }

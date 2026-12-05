@@ -1,37 +1,76 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 5800,
+  "craft_duration": 600,
+  "starlight_required": 4800,
   "output": {
     "item": "astralsorcery:shifting_star_evorsio",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "forge:cobblestone"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:shifting_star"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {"item": "minecraft:cobblestone"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:shifting_star"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "minecraft:cobblestone"},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "forge:cobblestone"
+    },
     {},
     {},
     {},
     {},
-    {}
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:evorsio",
+  "relay_inputs": [
+    {
+      "tag": "forge:cobblestone"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:cobblestone"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

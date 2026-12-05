@@ -8,6 +8,7 @@
 package hellfirepvp.astralsorcery.common.starlight;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.starlight.transmission.TransmissionLink;
 import net.minecraft.core.BlockPos;
 
 import javax.annotation.Nonnull;
@@ -33,7 +34,7 @@ public final class ClientStarlightNetworkCache {
     private ClientStarlightNetworkCache() {}
 
     /**
-     * Source position -> (list of reachable target positions, current starlight level).
+     * Source position -> (directed links reachable from it, current starlight level).
      */
     private static final Map<BlockPos, SourceRenderData> CACHE = new ConcurrentHashMap<>();
 
@@ -41,20 +42,20 @@ public final class ClientStarlightNetworkCache {
      * Updates the cache entry for a source. Called by the sync packet handler.
      *
      * @param source    the starlight source position
-     * @param targets   all positions reachable from this source
+     * @param links     actual directed links reachable from this source
      * @param starlight current starlight production level
      */
     public static void updateSource(@Nonnull BlockPos source,
-                                    @Nonnull List<BlockPos> targets,
+                                    @Nonnull List<TransmissionLink> links,
                                     double starlight) {
         // Debug: log cache updates to trace server->client sync
-        AstralSorcery.log.debug("Client cache update for source {}: targets={}, starlight={}",
-                source.toShortString(), targets.size(), starlight);
-        if (targets.isEmpty() && starlight <= 0) {
+        AstralSorcery.log.debug("Client cache update for source {}: links={}, starlight={}",
+                source.toShortString(), links.size(), starlight);
+        if (links.isEmpty() && starlight <= 0) {
             CACHE.remove(source);
         } else {
             CACHE.put(source.immutable(), new SourceRenderData(
-                    List.copyOf(targets), starlight));
+                    List.copyOf(links), starlight));
         }
     }
 
@@ -91,11 +92,11 @@ public final class ClientStarlightNetworkCache {
     /**
      * Immutable render data for a single source.
      *
-     * @param targets   positions reachable from this source
+     * @param links     directed links reachable from this source
      * @param starlight current production level (for beam brightness)
      */
     public record SourceRenderData(
-            @Nonnull List<BlockPos> targets,
+            @Nonnull List<TransmissionLink> links,
             double starlight
     ) {}
 }

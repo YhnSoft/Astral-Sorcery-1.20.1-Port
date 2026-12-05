@@ -81,7 +81,11 @@ public class AltarRecipeTypeHandler {
     @SuppressWarnings("unchecked")
     public static <T extends SimpleAltarRecipe> T convert(
             @Nonnull SimpleAltarRecipe recipe, @Nonnull ResourceLocation alternativeBase) {
-        return (T) CONVERTER_MAP.getOrDefault(alternativeBase, DEFAULT).convert(recipe);
+        Type<?> converter = CONVERTER_MAP.get(alternativeBase);
+        if (converter == null) {
+            throw new IllegalArgumentException("Unknown altar recipe class: " + alternativeBase);
+        }
+        return (T) converter.convert(recipe);
     }
 
     public static void init() {

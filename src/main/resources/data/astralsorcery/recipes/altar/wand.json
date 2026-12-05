@@ -1,7 +1,7 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 200,
+  "craft_duration": 100,
   "starlight_required": 100,
   "output": {
     "item": "astralsorcery:wand",
@@ -9,12 +9,22 @@
   },
   "inputs": [
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "minecraft:ender_pearl"},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "forge:ender_pearls"
+    },
     {},
-    {"item": "astralsorcery:marble_raw"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:marble_raw"},
+    {
+      "item": "astralsorcery:marble_raw"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:marble_raw"
+    },
     {},
     {}
   ]

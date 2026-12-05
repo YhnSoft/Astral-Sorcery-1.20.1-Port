@@ -1,21 +1,47 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "discovery",
-  "craft_duration": 100,
-  "starlight_required": 250,
+  "altar_type": "attunement",
+  "craft_duration": 200,
+  "starlight_required": 600,
   "output": {
     "item": "astralsorcery:linking_tool",
     "count": 1
   },
   "inputs": [
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "tag": "minecraft:logs"
+    },
+    {
+      "tag": "forge:rods/wooden"
+    },
+    {
+      "tag": "forge:rods/wooden"
+    },
     {},
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {},
-    {"item": "astralsorcery:rock_crystal"},
-    {},
-    {"tag": "forge:rods/wooden"},
-    {},
+    {
+      "tag": "minecraft:logs"
+    },
     {}
   ]
 }

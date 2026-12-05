@@ -9,19 +9,20 @@ package hellfirepvp.astralsorcery.common.network.play.server;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.starlight.ClientStarlightNetworkCache;
+import hellfirepvp.astralsorcery.common.starlight.transmission.TransmissionLink;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
  * Server -> Client packet that syncs starlight network topology for rendering
- * beam effects. Clients need to know the source position, connected targets,
+ * beam effects. Clients need to know the source position, directed links,
  * and current starlight level to render transmission beams.
  *
  * <p>1.16 -> 1.20 changes:
@@ -33,19 +34,19 @@ public class PktSyncStarlightNetwork {
     @Nonnull
     private final BlockPos source;
     @Nonnull
-    private final List<BlockPos> connectedTargets;
+    private final List<TransmissionLink> links;
     private final double starlight;
 
     /**
      * @param source           the starlight source block position
-     * @param connectedTargets list of connected receiver/relay positions
+     * @param links            actual links reachable from the source
      * @param starlight        current starlight level at the source
      */
     public PktSyncStarlightNetwork(@Nonnull BlockPos source,
-                                   @Nonnull List<BlockPos> connectedTargets,
+                                   @Nonnull List<TransmissionLink> links,
                                    double starlight) {
         this.source = source;
-        this.connectedTargets = new ArrayList<>(connectedTargets);
+        this.links = List.copyOf(links);
         this.starlight = starlight;
     }
 
@@ -55,8 +56,8 @@ public class PktSyncStarlightNetwork {
     }
 
     @Nonnull
-    public List<BlockPos> getConnectedTargets() {
-        return Collections.unmodifiableList(connectedTargets);
+    public List<TransmissionLink> getLinks() {
+        return links;
     }
 
     public double getStarlight() {
@@ -66,9 +67,10 @@ public class PktSyncStarlightNetwork {
     public static void encode(@Nonnull PktSyncStarlightNetwork msg, @Nonnull FriendlyByteBuf buf) {
         buf.writeBlockPos(msg.source);
         buf.writeDouble(msg.starlight);
-        buf.writeVarInt(msg.connectedTargets.size());
-        for (BlockPos target : msg.connectedTargets) {
-            buf.writeBlockPos(target);
+        buf.writeVarInt(msg.links.size());
+        for (TransmissionLink link : msg.links) {
+            buf.writeBlockPos(link.getFrom());
+            buf.writeBlockPos(link.getTo());
         }
     }
 
@@ -77,11 +79,14 @@ public class PktSyncStarlightNetwork {
         BlockPos source = buf.readBlockPos();
         double starlight = buf.readDouble();
         int count = buf.readVarInt();
-        List<BlockPos> targets = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            targets.add(buf.readBlockPos());
+        if (count < 0 || count > buf.readableBytes() / (2 * Long.BYTES)) {
+            throw new DecoderException("Invalid starlight link count: " + count);
         }
-        return new PktSyncStarlightNetwork(source, targets, starlight);
+        List<TransmissionLink> links = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            links.add(new TransmissionLink(buf.readBlockPos(), buf.readBlockPos()));
+        }
+        return new PktSyncStarlightNetwork(source, links, starlight);
     }
 
     public static void handle(@Nonnull PktSyncStarlightNetwork msg,
@@ -92,8 +97,8 @@ public class PktSyncStarlightNetwork {
     }
 
     private static void handleClient(@Nonnull PktSyncStarlightNetwork msg) {
-        ClientStarlightNetworkCache.updateSource(msg.source, msg.connectedTargets, msg.starlight);
-        AstralSorcery.log.debug("Synced starlight network: source={}, targets={}, starlight={}",
-                msg.source.toShortString(), msg.connectedTargets.size(), msg.starlight);
+        ClientStarlightNetworkCache.updateSource(msg.source, msg.links, msg.starlight);
+        AstralSorcery.log.debug("Synced starlight network: source={}, links={}, starlight={}",
+                msg.source.toShortString(), msg.links.size(), msg.starlight);
     }
 }

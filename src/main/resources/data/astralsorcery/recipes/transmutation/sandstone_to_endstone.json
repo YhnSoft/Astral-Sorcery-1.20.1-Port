@@ -1,6 +1,6 @@
 {
   "type": "astralsorcery:block_transmutation",
-  "input": "minecraft:sand",
+  "input": "minecraft:sandstone",
   "output": "minecraft:end_stone",
-  "starlightRequired": 600
+  "starlightRequired": 200.0
 }

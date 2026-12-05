@@ -1,22 +1,48 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_push",
     "count": 1
   },
   "inputs": [
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:piston"},
+    {
+      "tag": "forge:feathers"
+    },
     {},
-    {"item": "minecraft:slime_ball"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:slime_ball"},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
     {},
+    {},
+    {},
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {
+      "tag": "forge:dusts/glowstone"
+    },
+    {},
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
     {},
     {},

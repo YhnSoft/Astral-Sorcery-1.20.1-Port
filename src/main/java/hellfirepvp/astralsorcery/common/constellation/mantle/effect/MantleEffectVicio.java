@@ -56,7 +56,7 @@ public class MantleEffectVicio extends MantleEffect {
         if (player.getAbilities().instabuild) return;
         // If the new chest item is NOT a Vicio mantle, revoke any flight we granted
         if (!(event.getTo().getItem() instanceof ItemMantle mantle)
-                || !mantle.getConstellation().equals(ConstellationsAS.VICIO.getRegistryName())) {
+                || !ConstellationsAS.VICIO.equals(mantle.getConstellation(event.getTo()))) {
             if (player.getAbilities().mayfly) {
                 player.getAbilities().mayfly = false;
                 player.getAbilities().flying = false;

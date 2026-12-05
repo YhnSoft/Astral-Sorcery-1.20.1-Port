@@ -1,55 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 600,
+  "craft_duration": 720,
   "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_mineralis",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
-    {},
     {
-      "item": "astralsorcery:stardust"
+      "tag": "forge:ores/iron"
     },
     {},
-    {},
-    {},
     {
-      "item": "minecraft:raw_iron"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "forge:ores/iron"
     },
     {
-      "item": "minecraft:raw_iron"
+      "item": "astralsorcery:mantle"
     },
     {
-      "item": "minecraft:leather_chestplate"
-    },
-    {
-      "item": "minecraft:raw_iron"
-    },
-    {
-      "item": "astralsorcery:resonating_gem"
+      "tag": "forge:ores/iron"
     },
     {},
-    {},
     {
-      "item": "minecraft:raw_iron"
-    },
-    {},
-    {},
-    {
-      "item": "astralsorcery:stardust"
+      "tag": "forge:ores/iron"
     },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:mineralis",
+  "relay_inputs": [
+    {
+      "tag": "forge:ores/iron"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:mineralis"
+  }
 }

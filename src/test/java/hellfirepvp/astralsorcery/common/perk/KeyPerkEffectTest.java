@@ -7,6 +7,8 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyVorux;
 import hellfirepvp.astralsorcery.common.perk.type.AttributeTypeRegistry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -152,9 +154,7 @@ class KeyPerkEffectTest {
 
             hellfirepvp.astralsorcery.common.perk.PerkTreeData.buildTree();
 
-            // Should have at least 50 perks (5 roots + branches + bridges + keys + gems + focuses)
-            assertTrue(PerkTree.size() >= 50,
-                    "Tree should have at least 50 perks, got " + PerkTree.size());
+            assertEquals(417, PerkTree.size(), "Tree must contain every original perk node");
         }
 
         @Test
@@ -172,8 +172,8 @@ class KeyPerkEffectTest {
             PerkTreeData.buildTree();
 
             var connections = PerkTree.getConnections();
-            assertTrue(connections.size() > 40,
-                    "Tree should have > 40 connections, got " + connections.size());
+            assertTrue(connections.size() > 400,
+                    "Original tree should have > 400 connections, got " + connections.size());
         }
 
         @Test
@@ -194,24 +194,15 @@ class KeyPerkEffectTest {
             initMinimalAttributes();
             PerkTreeData.buildTree();
 
-            // Verify major key perks are registered
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_discidia")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_armara")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_vicio")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_aevitas")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_evorsio")));
-
-            // Outer constellation keys
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_lucerna")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_mineralis")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_horologium")));
-
-            // New minor constellation keys
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_pelotrio")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_vorux")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_alcara")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_gelu")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "key_ulteria")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "discidia_outer_cull_4")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "armara_outer_revive_4")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "vicio_outer_flight_4")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "aevitas_outer_mending_4")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "evorsio_outer_lowlife_3")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "focus_alcara")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "focus_gelu")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "focus_ulteria")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "focus_vorux")));
         }
 
         @Test
@@ -219,12 +210,34 @@ class KeyPerkEffectTest {
             initMinimalAttributes();
             PerkTreeData.buildTree();
 
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_discidia")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_armara")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_vicio")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_aevitas")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_evorsio")));
-            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "gem_central")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "discidia_m_gem")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "armara_m_gem")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "vicio_m_gem")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "aevitas_m_gem")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "evorsio_m_gem")));
+            assertNotNull(PerkTree.getPerk(new ResourceLocation("astralsorcery", "core_m_gem")));
+        }
+
+        @Test
+        void testLegacyAllocationsRefundAndKeepAttunedRoot() {
+            initMinimalAttributes();
+            PerkTreeData.buildTree();
+            CompoundTag saved = new CompoundTag();
+            saved.putString("attunedConstellation", "astralsorcery:discidia");
+            saved.putLong("perkExp", 12345);
+            ListTag allocated = new ListTag();
+            allocated.add(StringTag.valueOf("astralsorcery:root_discidia"));
+            allocated.add(StringTag.valueOf("astralsorcery:disc_s1"));
+            allocated.add(StringTag.valueOf("astralsorcery:key_culling_attack"));
+            saved.put("allocatedPerks", allocated);
+
+            PlayerProgress progress = new PlayerProgress();
+            progress.readFromNBT(saved);
+            assertEquals(Set.of(new ResourceLocation("astralsorcery", "discidia")),
+                    progress.getAllocatedPerks());
+            assertEquals(12345, progress.getPerkExp());
+            assertTrue(progress.getPerkConfigs().isEmpty());
+            assertEquals(2, progress.writeToNBT().getInt("perkTreeVersion"));
         }
 
         /**

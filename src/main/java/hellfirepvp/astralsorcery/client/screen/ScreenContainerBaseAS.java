@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -57,12 +58,27 @@ public abstract class ScreenContainerBaseAS<T extends AbstractContainerMenu>
     }
 
     /**
-     * Subclasses implement to render additional background elements
-     * (starlight meter, recipe preview, etc.).
+     * Draw any additional elements over the background.
      */
-    protected abstract void renderContainerBg(@Nonnull GuiGraphics graphics,
-                                                float partialTick,
-                                                int mouseX, int mouseY);
+    protected void renderContainerBg(@Nonnull GuiGraphics graphics,
+                                     float partialTick, int mouseX, int mouseY) {}
+
+    /** Draw the taller altar menu around its actual 5x5 input and player slots. */
+    protected void renderExpandedAltarBg(@Nonnull GuiGraphics graphics,
+                                         float partialTick, int mouseX, int mouseY) {
+        graphics.fill(this.leftPos, this.topPos,
+                this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xFF14152A);
+        graphics.fill(this.leftPos + 2, this.topPos + 2,
+                this.leftPos + this.imageWidth - 2, this.topPos + this.imageHeight - 2,
+                0xFF34304F);
+        for (Slot slot : this.menu.slots) {
+            int x = this.leftPos + slot.x;
+            int y = this.topPos + slot.y;
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF101020);
+            graphics.fill(x, y, x + 16, y + 16, 0xFF65607F);
+        }
+        renderContainerBg(graphics, partialTick, mouseX, mouseY);
+    }
 
     @Override
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {

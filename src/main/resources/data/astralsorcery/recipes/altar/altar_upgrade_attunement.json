@@ -1,18 +1,44 @@
 {
   "type": "astralsorcery:altar_upgrade",
   "altar_type": "discovery",
-  "target_altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 500,
+  "craft_duration": 100,
+  "starlight_required": 700,
   "inputs": [
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:rock_crystal"},
-    {"item": "astralsorcery:aquamarine"}
-  ]
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "type": "astralsorcery:crystal",
+      "hasToBeAttuned": false,
+      "hasToBeCelestial": false,
+      "canBeAttuned": true,
+      "canBeCelestialCrystal": true
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "type": "astralsorcery:fluid_ingredient",
+      "fluid": [
+        {
+          "fluid": "astralsorcery:liquid_starlight",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "item": "astralsorcery:marble_chiseled"
+    },
+    {
+      "item": "astralsorcery:marble_pillar"
+    },
+    {},
+    {
+      "item": "astralsorcery:marble_pillar"
+    }
+  ],
+  "target_altar_type": "attunement"
 }

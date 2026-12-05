@@ -1,21 +1,37 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "discovery",
-  "craft_duration": 200,
-  "starlight_required": 600,
+  "craft_duration": 100,
+  "starlight_required": 800,
   "output": {
     "item": "astralsorcery:illuminator",
     "count": 1
   },
   "inputs": [
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:illumination_powder"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
     {},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:marble_runed"},
-    {"item": "astralsorcery:illumination_powder"},
-    {"item": "astralsorcery:marble_runed"}
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "item": "astralsorcery:marble_runed"
+    }
   ]
 }

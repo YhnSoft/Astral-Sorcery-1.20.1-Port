@@ -1,6 +1,8 @@
 package hellfirepvp.astralsorcery.common.data.research;
 
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
+import hellfirepvp.astralsorcery.common.perk.PerkTree;
+import hellfirepvp.astralsorcery.common.perk.ReferencePerkTreeData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -45,6 +47,7 @@ public class PlayerProgress {
     private static final String TAG_UNLOCKED_RESEARCH = "unlockedResearch";
     private static final String TAG_PERK_CONFIGS = "perkConfigs";
     private static final String TAG_ACTIVE_PERK_CONFIG = "activePerkConfig";
+    private static final String TAG_PERK_TREE_VERSION = "perkTreeVersion";
 
     public static final int MAX_PERK_CONFIGS = 3;
 
@@ -161,21 +164,21 @@ public class PlayerProgress {
      * Checks whether a specific perk is allocated.
      */
     public boolean hasPerkAllocated(@Nonnull ResourceLocation perkKey) {
-        return allocatedPerks.contains(perkKey);
+        return allocatedPerks.contains(ReferencePerkTreeData.canonicalize(perkKey));
     }
 
     /**
      * Allocates a perk. Does not perform validation — use PerkTree.allocate() for validated allocation.
      */
     public void allocatePerk(@Nonnull ResourceLocation perkKey) {
-        allocatedPerks.add(perkKey);
+        allocatedPerks.add(ReferencePerkTreeData.canonicalize(perkKey));
     }
 
     /**
      * Deallocates a perk. Does not perform validation — use PerkTree.deallocate() for validated deallocation.
      */
     public void deallocatePerk(@Nonnull ResourceLocation perkKey) {
-        allocatedPerks.remove(perkKey);
+        allocatedPerks.remove(ReferencePerkTreeData.canonicalize(perkKey));
     }
 
     /**
@@ -306,6 +309,7 @@ public class PlayerProgress {
         tag.put(TAG_DISCOVERED, discovered);
         tag.putInt(TAG_PERK_POINTS, perkPoints);
         tag.putLong(TAG_PERK_EXP, perkExp);
+        tag.putInt(TAG_PERK_TREE_VERSION, 2);
         ListTag perkList = new ListTag();
         for (ResourceLocation rl : allocatedPerks) {
             perkList.add(StringTag.valueOf(rl.toString()));
@@ -390,6 +394,27 @@ public class PlayerProgress {
                 }
                 perkConfigs.add(slot);
             }
+        }
+        // The former 157-node tree used different keys and paths. Keep an
+        // already selected root; refund every other point by clearing the old
+        // allocations and configurations. Experience and research remain intact.
+        if (tag.getInt(TAG_PERK_TREE_VERSION) < 2 && PerkTree.size() == 417
+                && allocatedPerks.stream().anyMatch(key ->
+                        !key.equals(ReferencePerkTreeData.canonicalize(key))
+                                || (key.getNamespace().equals("astralsorcery")
+                                && !PerkTree.isRegistered(key)))) {
+            Set<ResourceLocation> roots = new HashSet<>();
+            for (ResourceLocation key : allocatedPerks) {
+                ResourceLocation canonical = ReferencePerkTreeData.canonicalize(key);
+                if (PerkTree.getRootPerkKeys().contains(canonical)
+                        && canonical.equals(attunedConstellation)) {
+                    roots.add(canonical);
+                }
+            }
+            allocatedPerks.clear();
+            allocatedPerks.addAll(roots);
+            sealedPerks.clear();
+            perkConfigs.clear();
         }
     }
 

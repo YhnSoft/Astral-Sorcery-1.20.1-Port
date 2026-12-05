@@ -22,6 +22,7 @@ import hellfirepvp.astralsorcery.common.item.ItemGlassLens;
 import hellfirepvp.astralsorcery.common.item.ItemPerkSeal;
 import hellfirepvp.astralsorcery.common.item.ItemTome;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantleAevitas;
+import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantleArmara;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantleBootes;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantleDiscidia;
@@ -184,6 +185,8 @@ public class ItemsAS {
             ITEMS.register("shifting_stone", ItemShiftingStone::new);
 
     // ---- Constellation Mantles ----
+    public static final RegistryObject<ItemMantle> MANTLE =
+            ITEMS.register("mantle", ItemMantle::new);
     public static final RegistryObject<ItemMantleDiscidia> MANTLE_DISCIDIA =
             ITEMS.register("mantle_discidia", ItemMantleDiscidia::new);
     public static final RegistryObject<ItemMantleArmara> MANTLE_ARMARA =

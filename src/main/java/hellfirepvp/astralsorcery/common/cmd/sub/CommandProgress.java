@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 public final class CommandProgress {
 
     private static final SimpleCommandExceptionType UNKNOWN_TIER = new SimpleCommandExceptionType(
-            Component.literal("Unknown progression tier. Valid values: " +
+            Component.translatable("astralsorcery.command.progress.unknown_tier",
                     Arrays.stream(ProgressionTier.values())
                             .map(ProgressionTier::name).collect(Collectors.joining(", "))));
 
@@ -70,22 +70,29 @@ public final class CommandProgress {
         var progress = PlayerProgressManager.getProgress(target);
         if (progress != null && progress.getTierReached().isThisLaterOrEqual(goal)) {
             ctx.getSource().sendFailure(
-                    Component.literal(target.getGameProfile().getName() + "'s tier is already at or above " + goal.name())
+                    Component.translatable("astralsorcery.command.progress.already_at_least",
+                                    target.getGameProfile().getName(), tierName(goal))
                             .withStyle(ChatFormatting.RED));
             return 0;
         }
 
         if (ResearchManager.grantTier(target, goal)) {
             ctx.getSource().sendSuccess(
-                    () -> Component.literal("Set " + target.getGameProfile().getName() + " to tier " + goal.name())
+                    () -> Component.translatable("astralsorcery.command.progress.set_success",
+                                    target.getGameProfile().getName(), tierName(goal))
                             .withStyle(ChatFormatting.GREEN),
                     true);
             return Command.SINGLE_SUCCESS;
         } else {
             ctx.getSource().sendFailure(
-                    Component.literal("Failed to set progression for " + target.getGameProfile().getName())
+                    Component.translatable("astralsorcery.command.progress.set_failed",
+                                    target.getGameProfile().getName())
                             .withStyle(ChatFormatting.RED));
             return 0;
         }
+    }
+
+    private static Component tierName(ProgressionTier tier) {
+        return Component.translatable("astralsorcery.progress.tier." + tier.name().toLowerCase(java.util.Locale.ROOT));
     }
 }

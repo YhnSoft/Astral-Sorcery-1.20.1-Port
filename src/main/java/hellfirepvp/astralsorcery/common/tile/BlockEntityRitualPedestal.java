@@ -260,6 +260,7 @@ public class BlockEntityRitualPedestal extends BlockEntityTick implements IStarl
 
     public void setEffectRange(int range) {
         this.effectRange = Math.max(1, range);
+        markForUpdate();
     }
 
     public boolean hasMultiblock() {
@@ -279,6 +280,8 @@ public class BlockEntityRitualPedestal extends BlockEntityTick implements IStarl
             this.attunedConstellation = null;
         }
         this.ritualActive = compound.getBoolean("ritualActive");
+        this.effectRange = compound.contains("effectRange")
+                ? compound.getInt("effectRange") : defaultEffectRange();
     }
 
     @Override
@@ -294,6 +297,7 @@ public class BlockEntityRitualPedestal extends BlockEntityTick implements IStarl
             compound.putString("attunedConstellation", ac.toString());
         }
         compound.putBoolean("ritualActive", ritualActive);
+        compound.putInt("effectRange", effectRange);
     }
 
     @Override

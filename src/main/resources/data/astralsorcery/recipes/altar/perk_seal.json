@@ -2,24 +2,38 @@
   "type": "astralsorcery:altar",
   "altar_type": "attunement",
   "craft_duration": 200,
-  "starlight_required": 600,
+  "starlight_required": 200,
   "output": {
     "item": "astralsorcery:perk_seal",
-    "count": 3
+    "count": 4
   },
   "inputs": [
-    {"item": "minecraft:honeycomb"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:honeycomb"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "astralsorcery:aquamarine"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:honeycomb"},
-    {"item": "astralsorcery:stardust"},
-    {"item": "minecraft:honeycomb"},
     {},
     {},
     {},
-    {}
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "item": "astralsorcery:glass_lens"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {},
+    {},
+    {},
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    },
+    {
+      "item": "astralsorcery:nocturnal_powder"
+    }
   ]
 }

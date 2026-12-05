@@ -1,37 +1,76 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 5800,
+  "craft_duration": 600,
+  "starlight_required": 4800,
   "output": {
     "item": "astralsorcery:shifting_star_aevitas",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "minecraft:saplings"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "astralsorcery:starmetal"
+    },
+    {
+      "item": "astralsorcery:shifting_star"
+    },
+    {
+      "tag": "astralsorcery:starmetal"
+    },
     {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {"tag": "minecraft:saplings"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"item": "astralsorcery:shifting_star"},
-    {"item": "astralsorcery:starmetal_ingot"},
-    {"tag": "minecraft:saplings"},
-    {},
-    {"item": "astralsorcery:stardust"},
-    {},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "minecraft:saplings"
+    },
     {},
     {},
     {},
     {},
-    {}
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:aevitas",
+  "relay_inputs": [
+    {
+      "tag": "minecraft:saplings"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "minecraft:saplings"
+    },
+    {
+      "item": "astralsorcery:illumination_powder"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
   ]
 }

@@ -10,7 +10,7 @@ package hellfirepvp.astralsorcery.common.tile;
 import hellfirepvp.astralsorcery.common.constellation.world.CelestialHandler;
 import hellfirepvp.astralsorcery.common.item.ItemGlassLens;
 import hellfirepvp.astralsorcery.common.lib.BlockEntityTypesAS;
-import hellfirepvp.astralsorcery.common.lib.BlocksAS;
+import hellfirepvp.astralsorcery.common.lib.StructuresAS;
 import hellfirepvp.astralsorcery.common.tile.base.BlockEntityTick;
 import hellfirepvp.astralsorcery.common.util.tile.TileUtils;
 import hellfirepvp.astralsorcery.common.util.world.ChunkUtils;
@@ -52,7 +52,7 @@ import java.util.Set;
  * <p>1.16 â†’ 1.20: TileEntityTick â†’ BlockEntityTick, CompoundNBT â†’ CompoundTag,
  * TileAltar â†’ BlockEntityAltar, AltarCollectionCategory â†’ altar.receiveStarlight(),
  * DayTimeHelper.getCurrentDaytimeDistribution â†’ CelestialHandler.getStarlightDistributionFactor(),
- * observerlib PatternBlockArray multiblock â†’ inline block-position check.</p>
+ * observerlib PatternBlockArray multiblock â†’ shared pattern check.</p>
  */
 public class BlockEntitySpectralRelay extends BlockEntityTick {
 
@@ -170,24 +170,7 @@ public class BlockEntitySpectralRelay extends BlockEntityTick {
         Level level = getLevel();
         if (level == null) return false;
 
-        BlockPos center = getBlockPos().below();
-
-        // Black marble directly below
-        if (!level.getBlockState(center).is(BlocksAS.BLACK_MARBLE_RAW.get())) {
-            return false;
-        }
-        // Chiseled marble at diagonals
-        if (!level.getBlockState(center.offset(-1, 0, -1)).is(BlocksAS.MARBLE_CHISELED.get())) return false;
-        if (!level.getBlockState(center.offset( 1, 0, -1)).is(BlocksAS.MARBLE_CHISELED.get())) return false;
-        if (!level.getBlockState(center.offset(-1, 0,  1)).is(BlocksAS.MARBLE_CHISELED.get())) return false;
-        if (!level.getBlockState(center.offset( 1, 0,  1)).is(BlocksAS.MARBLE_CHISELED.get())) return false;
-        // Marble arch at cardinals
-        if (!level.getBlockState(center.offset(-1, 0,  0)).is(BlocksAS.MARBLE_ARCH.get())) return false;
-        if (!level.getBlockState(center.offset( 1, 0,  0)).is(BlocksAS.MARBLE_ARCH.get())) return false;
-        if (!level.getBlockState(center.offset( 0, 0, -1)).is(BlocksAS.MARBLE_ARCH.get())) return false;
-        if (!level.getBlockState(center.offset( 0, 0,  1)).is(BlocksAS.MARBLE_ARCH.get())) return false;
-
-        return true;
+        return StructuresAS.getSpectralRelay().matches(level, getBlockPos());
     }
 
     // ========================================================================

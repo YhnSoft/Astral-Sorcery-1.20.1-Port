@@ -73,7 +73,9 @@ public class AncientShrineStructure extends Structure {
                     HeightProvider.CODEC.fieldOf("start_height")
                             .forGetter(s -> s.startHeight),
                     Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap")
-                            .forGetter(s -> s.projectStartToHeightmap)
+                            .forGetter(s -> s.projectStartToHeightmap),
+                    Codec.intRange(-16, 0).optionalFieldOf("vertical_offset", -7)
+                            .forGetter(s -> s.verticalOffset)
             ).apply(instance, AncientShrineStructure::new)
     );
 
@@ -81,17 +83,20 @@ public class AncientShrineStructure extends Structure {
     private final int maxDepth;
     private final HeightProvider startHeight;
     private final Optional<Heightmap.Types> projectStartToHeightmap;
+    private final int verticalOffset;
 
     public AncientShrineStructure(@Nonnull StructureSettings settings,
                                   @Nonnull Holder<StructureTemplatePool> startPool,
                                   int maxDepth,
                                   @Nonnull HeightProvider startHeight,
-                                  @Nonnull Optional<Heightmap.Types> projectStartToHeightmap) {
+                                  @Nonnull Optional<Heightmap.Types> projectStartToHeightmap,
+                                  int verticalOffset) {
         super(settings);
         this.startPool = startPool;
         this.maxDepth = maxDepth;
         this.startHeight = startHeight;
         this.projectStartToHeightmap = projectStartToHeightmap;
+        this.verticalOffset = verticalOffset;
     }
 
     @Override
@@ -100,12 +105,15 @@ public class AncientShrineStructure extends Structure {
         if (!CommonConfig.CONFIG.generateShrines.get()) {
             return Optional.empty();
         }
-        BlockPos blockPos = new BlockPos(
-                context.chunkPos().getMinBlockX(),
-                startHeight.sample(context.random(),
-                        new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor())),
-                context.chunkPos().getMinBlockZ()
-        );
+        int x = context.chunkPos().getMinBlockX() + context.random().nextInt(16);
+        int z = context.chunkPos().getMinBlockZ() + context.random().nextInt(16);
+        int y = projectStartToHeightmap
+                .map(heightmap -> context.chunkGenerator().getBaseHeight(
+                        x, z, heightmap, context.heightAccessor(), context.randomState()))
+                .orElseGet(() -> startHeight.sample(context.random(),
+                        new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor())))
+                + verticalOffset;
+        BlockPos blockPos = new BlockPos(x, y, z);
 
         return JigsawPlacement.addPieces(
                 context,
@@ -114,7 +122,7 @@ public class AncientShrineStructure extends Structure {
                 maxDepth,
                 blockPos,
                 false,
-                projectStartToHeightmap,
+                Optional.empty(),
                 80
         );
     }
@@ -131,6 +139,28 @@ public class AncientShrineStructure extends Structure {
                            @Nonnull BoundingBox boundingBox, @Nonnull ChunkPos chunkPos,
                            @Nonnull PiecesContainer pieces) {
         ShrineMarkers.processMarkers(world, boundingBox, random);
+
+        // Vanilla's jigsaw placement strips DATA-mode structure blocks before
+        // Structure.afterPlace runs. Restore the ancient shrine's two key
+        // contents from the symmetric template coordinates when that happens.
+        BoundingBox structureBounds = pieces.calculateBoundingBox();
+        int centerX = (structureBounds.minX() + structureBounds.maxX()) / 2;
+        int centerZ = (structureBounds.minZ() + structureBounds.maxZ()) / 2;
+        BlockPos crystalPos = new BlockPos(centerX, structureBounds.minY() + 4, centerZ);
+        if (boundingBox.isInside(crystalPos)
+                && !world.getBlockState(crystalPos).is(BlocksAS.COLLECTOR_CRYSTAL.get())) {
+            placeCrystal(world, crystalPos, random);
+        }
+
+        for (int dx : new int[]{-4, 4}) {
+            for (int dz : new int[]{-4, 4}) {
+                BlockPos chestPos = new BlockPos(centerX + dx, structureBounds.minY() + 2, centerZ + dz);
+                if (boundingBox.isInside(chestPos)
+                        && !world.getBlockState(chestPos).is(Blocks.CHEST)) {
+                    placeChest(world, chestPos, random, false);
+                }
+            }
+        }
     }
 
     static void placeCrystal(@Nonnull WorldGenLevel world, @Nonnull BlockPos pos,
@@ -157,10 +187,6 @@ public class AncientShrineStructure extends Structure {
                             @Nonnull RandomSource random, boolean brickFallback) {
         if (brickFallback && random.nextBoolean()) {
             world.setBlock(pos, BlocksAS.MARBLE_BRICKS.get().defaultBlockState(), 3);
-            return;
-        }
-        if (!brickFallback && random.nextBoolean()) {
-            world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             return;
         }
         world.setBlock(pos, Blocks.CHEST.defaultBlockState()

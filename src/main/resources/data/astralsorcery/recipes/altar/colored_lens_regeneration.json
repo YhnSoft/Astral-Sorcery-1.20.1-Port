@@ -1,24 +1,46 @@
 {
   "type": "astralsorcery:altar",
-  "altar_type": "attunement",
-  "craft_duration": 200,
-  "starlight_required": 400,
+  "altar_type": "constellation",
+  "craft_duration": 400,
+  "starlight_required": 2000,
   "output": {
     "item": "astralsorcery:colored_lens_regeneration",
     "count": 1
   },
   "inputs": [
     {},
-    {"item": "minecraft:ghast_tear"},
-    {},
-    {"item": "minecraft:golden_apple"},
-    {"item": "astralsorcery:glass_lens"},
-    {"item": "minecraft:golden_apple"},
-    {},
-    {"item": "astralsorcery:aquamarine"},
+    {
+      "item": "minecraft:ghast_tear"
+    },
     {},
     {},
+    {
+      "item": "astralsorcery:glass_lens"
+    },
     {},
+    {},
+    {
+      "tag": "forge:gems/diamond"
+    },
+    {},
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {
+      "item": "astralsorcery:aquamarine"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
     {},
     {}
   ]

@@ -7,6 +7,7 @@
     "fluid": "astralsorcery:liquid_starlight",
     "amount": 1
   },
-  "productionMultiplier": 0.8,
-  "color": 4430335
+  "productionMultiplier": 0.65,
+  "color": -16734209,
+  "shatterMultiplier": 15.0
 }

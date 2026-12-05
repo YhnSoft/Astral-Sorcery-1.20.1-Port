@@ -1,37 +1,79 @@
 {
   "type": "astralsorcery:altar",
   "altar_type": "radiance",
-  "craft_duration": 500,
-  "starlight_required": 7700,
+  "craft_duration": 720,
+  "starlight_required": 6400,
   "output": {
-    "item": "astralsorcery:mantle_aevitas",
+    "item": "astralsorcery:mantle",
     "count": 1
   },
   "inputs": [
     {},
+    {
+      "tag": "minecraft:saplings"
+    },
     {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "minecraft:saplings"
+    },
+    {
+      "item": "astralsorcery:mantle"
+    },
+    {
+      "tag": "minecraft:saplings"
+    },
     {},
-    {},
-    {},
-    {"tag": "minecraft:saplings"},
-    {},
-    {},
-    {"item": "astralsorcery:resonating_gem"},
-    {"tag": "minecraft:saplings"},
-    {"item": "minecraft:leather_chestplate"},
-    {"tag": "minecraft:saplings"},
-    {"item": "astralsorcery:resonating_gem"},
-    {},
-    {},
-    {"tag": "minecraft:saplings"},
-    {},
-    {},
-    {"item": "astralsorcery:stardust"},
+    {
+      "tag": "minecraft:saplings"
+    },
     {},
     {},
     {},
     {},
-    {}
-  ]
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    }
+  ],
+  "focus_constellation": "astralsorcery:aevitas",
+  "relay_inputs": [
+    {
+      "tag": "minecraft:saplings"
+    },
+    {
+      "tag": "astralsorcery:stardust"
+    },
+    {
+      "tag": "forge:seeds/wheat"
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    }
+  ],
+  "recipe_class": "astralsorcery:constellation_base_nbt_copy",
+  "options": {
+    "copy_nbt_from_items_matching": [
+      {
+        "item": "astralsorcery:mantle"
+      }
+    ],
+    "constellation": "astralsorcery:aevitas"
+  }
 }

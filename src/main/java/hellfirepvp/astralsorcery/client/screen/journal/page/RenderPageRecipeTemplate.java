@@ -1,5 +1,6 @@
 package hellfirepvp.astralsorcery.client.screen.journal.page;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
@@ -56,8 +57,11 @@ public abstract class RenderPageRecipeTemplate implements RenderablePage {
     }
 
     protected void renderRecipeGrid(GuiGraphics graphics, float x, float y, AbstractRenderableTexture tex) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderingDrawUtils.drawTexturedRect(graphics, tex.getKey(),
                 (int) (x + 25), (int) y, 129, 202);
+        RenderSystem.disableBlend();
     }
 
     protected void renderIngredientAt(GuiGraphics graphics, float x, float y, float scale, long tickOffset, Ingredient ingredient) {

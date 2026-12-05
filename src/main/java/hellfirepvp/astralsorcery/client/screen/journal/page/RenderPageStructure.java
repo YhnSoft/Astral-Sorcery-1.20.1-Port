@@ -20,31 +20,21 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.core.registries.Registries;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
  * Journal page renderer that displays a structure schematic as a rotatable 3D isometric view.
  *
- * <p>Replaces the text placeholder. Uses {@link StructureTemplate} NBT data to extract
- * block positions and renders them via {@code BlockRenderDispatcher.renderSingleBlock}.</p>
+ * <p>Displays the same block pattern used by the machine's structure check.</p>
  *
  * <p>Controls:
  * <ul>
@@ -54,8 +44,6 @@ import java.util.Optional;
  *   <li>+/- buttons — step through Y slices</li>
  * </ul>
  *
- * <p>1.16 → 1.20: ObserverLib {@code StructureRenderer} removed — replaced with
- * direct {@code BlockRenderDispatcher.renderSingleBlock} using {@code StructureTemplate} NBT.</p>
  */
 public class RenderPageStructure implements RenderablePage {
 
@@ -75,14 +63,30 @@ public class RenderPageStructure implements RenderablePage {
     private Rectangle.Float btnSliceUp;
     private Rectangle.Float btnSliceDown;
 
-    public RenderPageStructure(@Nullable StructureTemplate template) {
-        if (template == null || template.getSize().equals(Vec3i.ZERO)) {
-            this.sortedBlocks = List.of();
-            this.size = Vec3i.ZERO;
-        } else {
-            this.size = template.getSize();
-            this.sortedBlocks = readAndSort(template);
+    public RenderPageStructure(@Nonnull Map<BlockPos, BlockState> pattern) {
+        if (pattern.isEmpty()) {
+            sortedBlocks = List.of();
+            size = Vec3i.ZERO;
+            return;
         }
+
+        BlockPos min = pattern.keySet().iterator().next();
+        BlockPos max = min;
+        for (BlockPos pos : pattern.keySet()) {
+            min = new BlockPos(Math.min(min.getX(), pos.getX()), Math.min(min.getY(), pos.getY()),
+                    Math.min(min.getZ(), pos.getZ()));
+            max = new BlockPos(Math.max(max.getX(), pos.getX()), Math.max(max.getY(), pos.getY()),
+                    Math.max(max.getZ(), pos.getZ()));
+        }
+
+        size = max.subtract(min).offset(1, 1, 1);
+        sortedBlocks = new ArrayList<>(pattern.size());
+        for (Map.Entry<BlockPos, BlockState> entry : pattern.entrySet()) {
+            sortedBlocks.add(new BlockEntry(entry.getKey().subtract(min), entry.getValue()));
+        }
+        sortedBlocks.sort(Comparator.comparingInt((BlockEntry entry) -> entry.pos().getY())
+                .thenComparingInt(entry -> -entry.pos().getZ())
+                .thenComparingInt(entry -> entry.pos().getX()));
     }
 
     // =========================================================================
@@ -140,9 +144,12 @@ public class RenderPageStructure implements RenderablePage {
 
         pose.pushPose();
         pose.translate(cx, cy, 200);
+        double footprint = Math.hypot(size.getX(), size.getZ());
+        float scale = Math.min(BLOCK_SCALE, (JournalPage.DEFAULT_WIDTH - 24f) / (float) footprint);
+        // Flip the GUI's vertical axis in screen space so the rotation exposes the top.
+        pose.scale(scale, -scale, scale);
         pose.mulPose(Axis.XP.rotationDegrees(30));
         pose.mulPose(Axis.YP.rotationDegrees(rotationY));
-        pose.scale(BLOCK_SCALE, -BLOCK_SCALE, BLOCK_SCALE);
         pose.translate(-size.getX() * 0.5, -size.getY() * 0.5, -size.getZ() * 0.5);
 
         RenderSystem.enableDepthTest();
@@ -241,55 +248,6 @@ public class RenderPageStructure implements RenderablePage {
                 .filter(e -> !e.state().isAir() || showAir)
                 .mapToInt(e -> e.pos().getY())
                 .max().orElse(0);
-    }
-
-    // =========================================================================
-    // NBT parsing
-    // =========================================================================
-
-    @Nonnull
-    private static List<BlockEntry> readAndSort(@Nonnull StructureTemplate template) {
-        try {
-            CompoundTag nbt = template.save(new CompoundTag());
-            ListTag paletteTag = nbt.getList("palette", Tag.TAG_COMPOUND);
-            ListTag blocksTag  = nbt.getList("blocks",  Tag.TAG_COMPOUND);
-
-            // Build block state palette from the client level's live registry
-            net.minecraft.world.level.Level clientLevel = Minecraft.getInstance().level;
-            if (clientLevel == null) return new ArrayList<>();
-            HolderGetter<Block> blockGetter = clientLevel.registryAccess()
-                    .registryOrThrow(Registries.BLOCK).asLookup();
-            BlockState[] palette = new BlockState[paletteTag.size()];
-            for (int i = 0; i < paletteTag.size(); i++) {
-                try {
-                    palette[i] = NbtUtils.readBlockState(blockGetter, paletteTag.getCompound(i));
-                } catch (Exception ignored) {
-                    palette[i] = Blocks.AIR.defaultBlockState();
-                }
-            }
-
-            // Parse block list
-            List<BlockEntry> list = new ArrayList<>(blocksTag.size());
-            for (int i = 0; i < blocksTag.size(); i++) {
-                CompoundTag bt = blocksTag.getCompound(i);
-                int stateIdx = bt.getInt("state");
-                ListTag posTag = bt.getList("pos", Tag.TAG_INT);
-                if (posTag.size() >= 3 && stateIdx >= 0 && stateIdx < palette.length) {
-                    BlockPos pos = new BlockPos(posTag.getInt(0), posTag.getInt(1), posTag.getInt(2));
-                    list.add(new BlockEntry(pos, palette[stateIdx]));
-                }
-            }
-
-            // Sort back-to-front for default 225° rotation:
-            // lower Y first, then larger Z first (farther back), then smaller X first
-            list.sort(Comparator.comparingInt((BlockEntry e) -> e.pos().getY())
-                    .thenComparingInt(e -> -e.pos().getZ())
-                    .thenComparingInt(e ->  e.pos().getX()));
-            return list;
-
-        } catch (Exception ignored) {
-            return List.of();
-        }
     }
 
     // =========================================================================
