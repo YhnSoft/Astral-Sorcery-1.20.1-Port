@@ -7,6 +7,7 @@
  ******************************************************************************/
 package hellfirepvp.astralsorcery.common.perk.modifier;
 
+import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -117,19 +118,9 @@ public class PerkAttributeModifier {
             case STACKING_MULTIPLY -> String.format("%.2f", value);
         };
 
-        String attrName = attributeType.getPath().replace("attr_type_", "").replace('_', ' ');
-        // Capitalize first letter of each word
-        String[] words = attrName.split(" ");
-        StringBuilder sb = new StringBuilder();
-        for (String word : words) {
-            if (!word.isEmpty()) {
-                sb.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1)).append(' ');
-            }
-        }
-        String displayAttr = sb.toString().trim();
-
         ChatFormatting color = value >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
-        MutableComponent desc = Component.literal(prefix + valueStr + " " + displayAttr);
+        MutableComponent desc = Component.literal(prefix + valueStr + " ")
+                .append(Component.translatable(PerkAttributeType.getUnlocalizedName(attributeType)));
         return desc.withStyle(color);
     }
 

@@ -108,7 +108,8 @@ public final class ReferencePerkTreeData {
             int y = Math.round(node.get("y").getAsFloat());
             JsonObject data = node.getAsJsonObject("data");
             AbstractPerk perk = createPerk(key, type, x, y, data);
-            perk.setTranslationKey(node.get("name").getAsString());
+            // The bundled 1.16 language files store perk titles under the .name suffix.
+            perk.setTranslationKey(node.get("name").getAsString() + ".name");
             if (data.has("neededConstellations")) {
                 JsonArray needed = data.getAsJsonArray("neededConstellations");
                 if (!needed.isEmpty()) {

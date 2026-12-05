@@ -122,11 +122,46 @@ public class PerkAttributeType {
 
     /**
      * Returns the unlocalized (i18n translation key) name for this attribute type.
-     * Format: {@code "perk.attribute.astralsorcery.<path>"}.
+     * Legacy Astral Sorcery attribute names are preserved so existing language files resolve.
      */
     @Nonnull
     public String getUnlocalizedName() {
-        return "perk.attribute." + key.getNamespace() + "." + key.getPath().replace('/', '.');
+        return getUnlocalizedName(key);
+    }
+
+    @Nonnull
+    public static String getUnlocalizedName(@Nonnull ResourceLocation key) {
+        String path = key.getPath();
+        String suffix = switch (path) {
+            case "perk.attr.armor" -> "armor";
+            case "perk.attr.armor_toughness" -> "armortoughness";
+            case "perk.attr.attack_damage" -> "meleeattackdamage";
+            case "perk.attr.attack_speed" -> "attackspeed";
+            case "perk.attr.max_health" -> "maxhealth";
+            case "perk.attr.movement_speed" -> "movespeed";
+            case "perk.attr.knockback_resistance" -> "knockbackresistance";
+            case "perk.attr.crit_chance" -> "critchance";
+            case "perk.attr.crit_multiplier" -> "critmulti";
+            case "perk.attr.all_elemental_resist" -> "allres";
+            case "perk.attr.mining_speed" -> "harvestspeed";
+            case "perk.attr.perk_experience" -> "expgain";
+            case "perk.attr.life_steal" -> "lifeleech";
+            case "perk.attr.perk_effect" -> "perkeffect";
+            case "perk.attr.projectile_damage" -> "projectileattackdamage";
+            case "perk.attr.life_recovery" -> "liferecovery";
+            case "perk.attr.projectile_speed" -> "projectilespeed";
+            case "perk.attr.enchantment_effect" -> "dynenchantmenteffect";
+            case "perk.attr.rampage_duration" -> "rampageduration";
+            case "perk.attr.bleed_chance" -> "bleedchance";
+            case "perk.attr.bleed_duration" -> "bleedduration";
+            case "perk.attr.bleed_stacks" -> "bleedamount";
+            case "perk.attr.arc_chains" -> "archops";
+            case "perk.attr.alignment_charge_max" -> "chargecap";
+            case "perk.attr.alignment_charge_regen" -> "chargeregeneration";
+            default -> path.startsWith("perk.attr.")
+                    ? path.substring("perk.attr.".length()) : path.replace('/', '.');
+        };
+        return "perk.attribute." + key.getNamespace() + "." + suffix + ".name";
     }
 
     @Override
